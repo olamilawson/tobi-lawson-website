@@ -12,9 +12,11 @@
  * All author-supplied text is escaped before it reaches innerHTML.
  */
 
-import { loadContent, onContentUpdated, esc, escUrl, renderProse, renderLines } from "/content-store.js?v=3.26.0";
-import { subscribeToCloud } from "/supabase.js?v=3.26.0";
-import { FIELD_BY_KEY, PROJECT_GROUPS } from "/content-schema.js?v=3.26.0";
+import { enhanceFeel } from "/atmosphere.js?v=3.27.0";
+
+import { loadContent, onContentUpdated, esc, escUrl, renderProse, renderLines } from "/content-store.js?v=3.27.0";
+import { subscribeToCloud } from "/supabase.js?v=3.27.0";
+import { FIELD_BY_KEY, PROJECT_GROUPS } from "/content-schema.js?v=3.27.0";
 
 // ---------------------------------------------------------------------------
 // Singleton fields
@@ -557,6 +559,36 @@ export function applyAll(doc, { prerender = false } = {}) {
   if (!prerender) applyChapterPage(doc);
   applyNewsletter(doc.settings);
   applyCurrently(doc.settings);
+  applyArticleContents();
+  if (!prerender) enhanceFeel(doc);
+}
+
+/** Rebuild from the hydrated headings; repeated hydration keeps one contents menu. */
+function applyArticleContents() {
+  const body = document.querySelector('[data-cms-post-body]');
+  if (!body) return;
+  const previous = document.querySelector('.article-contents');
+  const wasOpen = previous?.open || false;
+  previous?.remove();
+  const headings = [...body.querySelectorAll('h2')];
+  if (headings.length < 3) return;
+  const contents = document.createElement('details');
+  contents.className = 'article-contents';
+  contents.open = wasOpen;
+  const summary = document.createElement('summary');
+  summary.textContent = 'In this essay';
+  const nav = document.createElement('nav');
+  nav.setAttribute('aria-label', 'Essay contents');
+  headings.forEach((heading, index) => {
+    if (!heading.id) heading.id = 'essay-section-' + (index + 1);
+    const link = document.createElement('a');
+    link.setAttribute('href', '#' + heading.id);
+    link.textContent = heading.textContent;
+    nav.appendChild(link);
+  });
+  contents.appendChild(summary);
+  contents.appendChild(nav);
+  body.before(contents);
 }
 
 /** On narrow screens a margin note opens under its line when its number is pressed. */
@@ -581,7 +613,7 @@ function initSmoothScroll() {
       const target = document.querySelector(targetId);
       if (target) {
         e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       }
     });
   });
@@ -599,7 +631,7 @@ function initOlaStage() {
   const load = () => {
     if (started) return;
     started = true;
-    import("/desk/assets/showcase.js?v=3.26.0").catch(() => {});
+    import("/desk/assets/showcase.js?v=3.27.0").catch(() => {});
   };
   if (typeof IntersectionObserver === "undefined") return load();
   const io = new IntersectionObserver((entries) => {
@@ -619,7 +651,11 @@ function init() {
   onContentUpdated(hydrate);
   subscribeToCloud(hydrate);
   // Moving between chapters only changes the fragment, so re-render on that.
-  window.addEventListener("hashchange", hydrate);
+  window.addEventListener("hashchange", (event) => {
+    // Only content-selection fragments need hydration. Section links must keep
+    // their existing DOM and browser scroll position.
+    if (window.location.hash.includes("=") || new URL(event.oldURL).hash.includes("=")) hydrate();
+  });
 }
 
 // The pre-renderer imports this module for applyAll and must not boot it.

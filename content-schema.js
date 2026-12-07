@@ -57,6 +57,9 @@ export const GROUPS = [
     heading: "Homepage",
     blurb: "Hero headline and the two section headers. Project and essay cards are managed in their own tabs.",
     fields: [
+      { key: "journalWritingHeading", label: "Journal — Writing Heading", type: "text", default: "From the notebook" },
+      { key: "journalProjectsHeading", label: "Journal — Projects Heading", type: "text", default: "Things I’m building" },
+      { key: "journalContactHeading", label: "Journal — Contact Heading", type: "text", default: "Good things begin with a conversation." },
       { key: "homeHeroTitle", label: "Hero Headline", type: "textarea", rows: 3,
         default: "Building\nthe foundations\nothers build on.",
         help: "Line breaks are preserved. The scribble word below is circled wherever it appears." },

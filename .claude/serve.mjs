@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.argv[2]) || 8899;
+// Optional rendered HTML preview; styles and assets still come from the workspace.
+const renderedRoot = process.argv.includes('--rendered') ? path.join(root, '.render-preview') : null;
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
@@ -18,7 +20,11 @@ function resolve(urlPath) {
   const clean = path.normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, "");
   const base = path.join(root, clean);
   if (!base.startsWith(root)) return null;
-  const candidates = [base, base + ".html", path.join(base, "index.html")];
+  const renderedBase = renderedRoot ? path.join(renderedRoot, clean) : null;
+  const candidates = [
+    ...(renderedBase ? [renderedBase, renderedBase + '.html', path.join(renderedBase, 'index.html')] : []),
+    base, base + '.html', path.join(base, 'index.html')
+  ];
   return candidates.find((c) => fs.existsSync(c) && fs.statSync(c).isFile()) || null;
 }
 

@@ -313,3 +313,46 @@ it, and `robots.txt` keeps it out of search. Until the agent service runs on the
 VPS (agent/README.md, "Deploy on the VPS"), the page says "The agent isn't
 running" and does nothing else. Its states are listed in
 [docs/STATE-MACHINES.md](docs/STATE-MACHINES.md).
+
+## Personal journal preview (December 2026)
+
+The homepage uses the existing portrait, featured posts/projects, first book and
+newsletter settings. The three new journal headings are editable in Homepage.
+The older hero headline fields remain supported by the renderer for other templates.
+Essay contents are derived from H2 headings when there are at least three;
+rehydration preserves the disclosure state and does not duplicate the menu.
+Normal section fragments use native navigation; only content-selection fragments
+trigger hydration.
+
+To preview generated essay URLs as well as the homepage:
+
+```powershell
+node --use-system-ca scripts/render.mjs --out .render-preview
+node .claude/serve.mjs 3002 --rendered
+```
+
+Rendered HTML comes from .render-preview; scripts, styles and assets fall back to
+the workspace. Rerender after HTML changes. This reads public content and does not
+publish or write to Supabase. The live site currently contains newer content and
+an Ola page absent from this checkout; reconcile those before deployment.
+
+### Material and interaction pass
+
+Public templates load atmosphere.css after the base system. Body classes scope
+each page treatment; the console is excluded. atmosphere.js enhances hydrated
+content through enhanceFeel(), called after applyAll() only in the browser.
+
+- Stripe Press informed physical book depth and editorial scale.
+- Ordinary Abundance informed the warm ground and object-based chapter browsing.
+- HUMAN.md informed About's expressive type and the homepage's photographic inset.
+- Glisse and Liquid Glass informed the floating reading toolbar. This uses CSS
+  translucency with an opaque fallback, not the React/WebGL libraries.
+
+Chapter filters derive their subjects from the portion of status after the middle
+dot. A refresh preserves valid selections or returns to Everything. All chapters
+remain available without JavaScript and when printed. Reader text size is held
+in memory (18–28px), with disabled end controls; no storage or cloud writes occur.
+Reduced-motion overrides disable the new transitions. Artwork is the existing
+portrait and book cover; no reference-site images or code were copied.
+
+Run node scripts/check-atmosphere.mjs for filter and toolbar state checks.
