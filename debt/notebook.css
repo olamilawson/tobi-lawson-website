@@ -1,0 +1,58 @@
+/* One spread per question. The dark strip divides each hypothetical ₦100. */
+.masthead nav{flex-wrap:wrap;row-gap:10px}
+.folio{border-top:1px solid var(--color-rule-2);margin:56px 0;padding-top:24px;scroll-margin-top:20px}
+.folio .section-heading{align-items:baseline}
+.folio h2{font:400 clamp(32px,4vw,58px)/1.08 var(--font-body);letter-spacing:-.04em}
+.folio>p,.folio details p{max-width:74ch;margin:14px 0}
+.folio label,.folio summary{font-size:17px;font-weight:600}
+.folio summary{padding:18px 0;cursor:pointer}
+.folio details{border-top:1px solid var(--color-rule)}
+.spread{display:grid;grid-template-columns:1fr 1.15fr;gap:6%;margin:32px 0;align-items:center}
+.spread>*{min-width:0}
+.spread select,.spread button{background:none;color:inherit;border:1px solid var(--color-rule-2);padding:8px 12px;font:16px var(--font-display)}
+.spread select{margin-left:8px}
+#period,#model output{color:#09584b;font:500 17px var(--font-outlier)}
+#model label{display:block;margin-bottom:14px}
+#model output{float:right}
+#bars{margin-top:15px}
+#bars button{width:100%;display:grid;grid-template-columns:88px 1fr 70px;align-items:center;min-height:52px;border:0;border-top:1px solid var(--color-rule);text-align:left;padding:0 6px}
+#bars b{text-align:right;font:15px var(--font-outlier)}
+#bars i{height:14px;background:#91aa9e}
+#bars [aria-pressed=true] i{background:#084539}
+#bars [aria-pressed=true],#bars button:hover{background:#e2ebda}
+#history-line{display:block;width:100%;margin:14px 0 0;font:15px var(--font-outlier)}
+.scrub{display:flex;gap:12px;align-items:center;font:14px var(--font-outlier)}
+.scrub input{min-width:0}
+#annual div{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0;font:14px var(--font-outlier)}
+.bill{background:#073d32;color:#faf9e9;padding:clamp(22px,4vw,54px)}
+#cost{display:block;font:400 clamp(60px,7vw,100px)/1 var(--font-body);margin:26px 0 8px;letter-spacing:-.04em}
+.strip{background:#476f61;height:20px;margin:16px 0}
+#paid{height:100%;background:#d7f895}
+#fx-rate{color:#d7f895;font:13px/1.6 var(--font-outlier);margin-top:22px}
+#feed-list>div{display:grid;grid-template-columns:1fr 300px 85px;border-top:1px solid var(--color-rule);gap:8px;padding:16px 0}
+#feed-list span,#log{font:13px/1.7 var(--font-outlier)}
+#log span{display:block}
+#observations p{border-left:3px solid #084539;padding-left:15px}
+@media(max-width:800px){
+  .masthead{flex-wrap:wrap;padding:16px 0;gap:14px}
+  .masthead nav{column-gap:14px}
+  .spread{grid-template-columns:100%;gap:28px}
+  #feed-list>div{grid-template-columns:1fr}
+  #history-line{font-size:18px}
+  .folio{margin:34px 0}
+  #bars button{grid-template-columns:76px 1fr 64px}
+  #model label{font-size:15px}
+  #model output{font-size:14px}
+}
+
+.allocation{padding:32px 0;border-top:1px solid var(--color-rule)}
+.allocation h2{font:400 32px var(--font-body)}
+.allocation div,.allocation p{display:grid;grid-template-columns:27.3fr 22.2fr 50.5fr;margin:14px 0}
+.allocation i{height:32px;background:#084539;border-right:2px solid var(--color-paper)}
+.allocation i:nth-child(2){background:#87a995}
+.allocation i:last-child{background:#d2e99b}
+.allocation small{font-size:14px}
+@media(max-width:650px){.allocation p{grid-template-columns:1fr;gap:6px}.allocation span:before{content:'';display:inline-block;width:12px;height:12px;margin-right:10px;background:#084539}.allocation span:nth-child(2):before{background:#87a995}.allocation span:last-child:before{background:#d2e99b}}
+
+#latest-report{padding:24px 0;font:22px var(--font-body)}
+#latest-report p{font:15px var(--font-display);margin-top:10px}

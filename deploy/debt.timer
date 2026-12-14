@@ -1,0 +1,11 @@
+[Unit]
+Description=Check due fiscal publications daily
+
+[Timer]
+OnCalendar=*-*-* 06:15:00 Africa/Lagos
+Persistent=true
+OnBootSec=5min
+Unit=debt.service
+
+[Install]
+WantedBy=timers.target

@@ -424,6 +424,7 @@ function Today({
       ) : (
         b && (
           <>
+            <DebtNotice />
             {briefing.stale && (
               <p role="status" className="flex items-center gap-2 text-xs text-ink-3">
                 <CircleAlert size={13} className="text-accent" /> Couldn't refresh: {briefing.stale.message}
@@ -1019,3 +1020,24 @@ function Composer({
   );
 }
 
+
+function DebtNotice() {
+  const [notice,setNotice] = useState("");
+  useEffect(()=>{
+    const controller = new AbortController();
+    async function refresh(){
+      try {
+        const res=await fetch("/debt/live/monitor.json",{cache:"no-store",signal:controller.signal});
+        if(!res.ok) return;
+        const state=await res.json();
+        const faults=Object.values(state.feeds as Record<string,{failed?:boolean}>).filter(x=>x.failed).length;
+        const count=state.reviews.length;
+        setNotice(count || faults ? "Debt Explorer · "+count+" awaiting review · "+faults+" failed checks" : "");
+      } catch { /* The optional feed never blocks the owner's day. */ }
+    }
+    void refresh();
+    const timer=setInterval(refresh,300000);
+    return ()=>{controller.abort();clearInterval(timer)};
+  },[]);
+  return notice ? <a href="/debt/#updates" className="block text-sm font-semibold underline">{notice}</a> : null;
+}

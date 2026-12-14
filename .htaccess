@@ -28,7 +28,7 @@ RewriteRule ^admin/?$ admin.html [L]
   Require all denied
 </FilesMatch>
 # Only the explorer's public snapshot is served as JSON.
-<If "%{REQUEST_URI} == '/debt/data.json'">
+<If "%{REQUEST_URI} in { '/debt/data.json', '/debt/monitor.json', '/debt/live/monitor.json' }">
   Require all granted
 </If>
 <Files ".htaccess">

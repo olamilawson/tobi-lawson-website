@@ -9,14 +9,17 @@
   <title>Nigeria Debt-Service Explorer</title>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="notebook.css">
   <script src="app.js" defer></script>
+  <script type="module" src="notebook.js"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to explorer</a>
 <header class="masthead container">
-  <a class="wordmark" href="./" aria-label="Nigeria debt explorer home">Nigeria Debt Explorer</a><nav><a href="#explorer">Data</a><a href="#sources">Sources</a><a href="/">Tobi Lawson ↗</a></nav>
+  <a class="wordmark" href="./" aria-label="Nigeria debt explorer home">Nigeria Debt Explorer</a><nav><a href="#explorer">Data</a><a href="#history">Compare</a><a href="#scenario">Simulate</a><a href="#updates">Updates</a><a href="#sources">Sources</a><a href="/">Tobi Lawson ↗</a></nav>
 </header>
 <main class="container">
+  <aside id="latest-report" hidden></aside>
   <section class="note" aria-label="Revenue illustration" hidden id="note">
   <div class="story"><small>FEDERAL · STATE · FCT · LOCAL</small>
   <h1>Where does the<br>revenue go?</h1><p id="finding" aria-live="polite"></p>
@@ -62,6 +65,12 @@
     </div>
   </section>
 
+  <section class="allocation" id="allocation" hidden>
+    <h2>Inside each ₦100 in 2025</h2>
+    <div aria-hidden="true"><i></i><i></i><i></i></div>
+    <p><span>₦27.30 interest</span><span>≈ ₦22.20 principal</span><span>≈ ₦50.50 after debt service</span></p>
+    <small>World Bank, p. 31. Principal is the difference between the two rounded published ratios (49.5% − 27.3%). The remainder covers other obligations.</small>
+  </section>
   <section id="definitions" class="definitions" aria-labelledby="definitions-title">
     <div class="definition-heading"><h2 id="definitions-title">What the ratios measure</h2><p>A lower ratio can reflect higher revenue. It does not necessarily mean lower debt payments.</p></div>
     <div class="definition-body"><p id="definition-text">Total debt service includes interest and principal repayments. Interest-only ratios exclude principal.</p><p id="comparability-text">The figures here use consolidated government coverage, not federal revenue alone.</p></div>
@@ -73,6 +82,44 @@
     <noscript><p>JavaScript is required for year controls. The report’s p. 31 gives the 2025 total ratio as about 49.5% and interest as 27.3%. Historical total ratios appear only as an unlabelled chart on p. 32.</p></noscript>
   </section>
 
+  <section class="folio" id="history">
+    <div class="section-heading"><h2>How much does each country owe?</h2><span>IMF · General government gross debt / GDP</span></div>
+    <p>Compare the outstanding balance against one year of economic output. The chart above measures payments against government revenue.</p>
+    <div id="peer-chart" hidden>
+      <div class="spread">
+        <div><label for="peer-year">Compare in <output id="period"></output></label><div id="bars"></div></div>
+        <div><label for="peer">Trace a country <select id="peer"></select></label>
+        <svg id="history-line" viewBox="0 0 540 235" role="img"></svg>
+        <div class="scrub"><span id="start-year"></span><input type="range" id="peer-year"><span id="end-year"></span></div></div>
+      </div>
+      <p id="vintage"></p>
+      <details><summary>Annual values and source</summary><div id="annual"></div></details>
+    </div>
+    <p role="status" id="monitor-status">Checking the publication archive…</p>
+  </section>
+  <section id="scenario" class="folio">
+    <div class="section-heading"><h2>What would change the bill?</h2><span>Illustrative scenario · One year</span></div>
+    <div class="spread">
+      <form id="model">
+        <label>Revenue change <output></output><input aria-label="Revenue change" name="revenue" type="range" min="-40" max="60" value="0"></label>
+        <label>Change in borrowing rate <output></output><input aria-label="Change in borrowing rate" name="rate" type="range" min="-5" max="10" value="0" step=".25"></label>
+        <label>Change in naira cost of a dollar <output></output><input aria-label="Change in naira cost of a dollar" name="fx" type="range" min="-30" max="100" value="0"></label>
+        <label>Debt repricing per ₦100 <output></output><input aria-label="Debt repricing per ₦100" name="principal" type="range" min="0" max="300" value="100"></label>
+        <label>Dollar share of payments <output></output><input aria-label="Dollar share of payments" name="share" type="range" min="0" max="100" value="30"></label>
+        <button type="reset">Restore assumptions ↺</button>
+      </form>
+      <div class="bill"><span>Debt service per ₦100 of revenue</span><strong id="cost" aria-live="polite"></strong>
+        <div class="strip"><div id="paid"></div></div><p id="leftover"></p><p id="fx-rate"></p>
+      </div>
+    </div>
+    <details><summary>How the model works</summary><p>Start with ₦49.50 of payments per ₦100 of revenue from the 2025 edition. The default assumes ₦100 of debt reprices for every ₦100 of starting revenue. Annual extra interest equals the repricing balance × rate change ÷ 100. Multiply the adjusted bill by (1 + dollar share × exchange rate change), then divide by (1 + revenue change). The dollar share and repricing assumptions are hypothetical. The CBN quote gives context only. This is a sensitivity exercise, not a forecast or a budget allocation.</p></details>
+  </section>
+  <section id="updates" class="folio">
+    <div class="section-heading"><h2>Publication ledger</h2><span>Source checks and revisions · UTC</span></div>
+    <p>New reports wait for editorial review. The October 2026 charts above preserve their original edition.</p>
+    <div id="feed-list"></div><div id="observations"></div>
+    <details><summary>Revision history</summary><div id="log"></div></details>
+  </section>
   <section id="sources" class="sources-section" aria-labelledby="sources-title">
     <div class="section-heading"><h2 id="sources-title">Sources &amp; validation</h2><span>One edition. Explicit precision.</span></div>
     <p class="source-intro">World Bank, <cite>Beyond the Federal Purse: How Higher Revenues Shaped State Priorities</cite>, October 2026. Figures were checked against the original PDF text and chart, not media summaries.</p>
@@ -81,6 +128,6 @@
     <details><summary>Reproduce this snapshot</summary><div class="method-content"><p>Retrieved and checked on 2 November 2026. <a href="data.json" target="_blank" rel="noopener">Open the source-labelled JSON</a> or download the CSV above. The export preserves missing values, calculation inputs, precision flags and page links.</p><p class="hash-label">SHA-256 of the original source PDF</p><code class="hash">341b98431b8d4c4ba7ed89f03140ae855c67f0e6de7266ef4be5a69f7461969d</code><p><a id="report-link" href="https://documents1.worldbank.org/curated/en/099100726183025290/pdf/P513192-9694adf7-8564-447a-8518-63636f20d2c6.pdf" target="_blank" rel="noopener noreferrer">Full World Bank report</a> <span class="source-separator">/</span> <a href="https://documents.worldbank.org/en/publication/documents-reports/documentdetail/099100726183025290" target="_blank" rel="noopener noreferrer">World Bank catalogue record</a></p></div></details>
   </section>
 </main>
-<footer class="container footer"><span>Nigeria / Fiscal notebook</span><span>Data: World Bank and cited Nigerian fiscal sources.<br>Independent explorer. Snapshot: 2 November 2026.</span></footer>
+<footer class="container footer"><span>Nigeria / Fiscal notebook</span><span>Data: World Bank and cited Nigerian fiscal sources.<br>Independent explorer. World Bank edition dated 2 November 2026.</span></footer>
 </body>
 </html>

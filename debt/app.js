@@ -129,6 +129,7 @@
       const p=document.createElement('p'); p.className='formula'; p.textContent=`(${point.interestGdp.toFixed(1)} ÷ ${point.revenueGdp.toFixed(1)}) × 100 = ${valueOf(point).toFixed(1)}%`; $('calculation').appendChild(p);
       const label=document.createElement('p'); label.textContent='Inputs: interest expense and net revenue, each as % of GDP. Source rounding limits precision.'; $('calculation').appendChild(label);
     }
+    $('allocation').hidden=state.year!==2025 || state.measure!=='total';
     showNote(series,point); drawChart(series); renderTable(series);
   }
   function downloadCsv() {

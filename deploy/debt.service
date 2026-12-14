@@ -1,0 +1,21 @@
+[Unit]
+Description=Nigeria Debt Explorer publication check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=tobi-debt
+Group=tobi-debt
+WorkingDirectory=/var/www/tobilawson.com
+Environment=DEBT_STATE=/var/lib/tobi-debt
+EnvironmentFile=-/etc/tobi-debt.env
+StateDirectory=tobi-debt
+StateDirectoryMode=0700
+ExecStart=/usr/bin/env node scripts/debt-update.mjs refresh
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/www/tobilawson.com/debt/live
+TimeoutStartSec=10min

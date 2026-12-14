@@ -23,6 +23,8 @@ globalThis.__TL_PRERENDER__ = true;
 
 const SITE = "https://tobilawson.com";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// Public output must remain readable even from a restrictive cron shell.
+process.umask(0o022);
 const outArg = process.argv.indexOf("--out");
 const out = outArg > -1 ? path.resolve(process.argv[outArg + 1]) : root;
 

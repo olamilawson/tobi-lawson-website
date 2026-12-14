@@ -268,8 +268,10 @@ checkout itself.
 ### Every deploy
 
 ```bash
-cd /var/www/tobilawson.com && git fetch origin main && git reset --hard origin/main && npm ci --omit=dev && node scripts/render.mjs
+cd /var/www/tobilawson.com && (umask 022 && git fetch origin main && git reset --hard origin/main && node scripts/public-modes.mjs && npm ci --omit=dev && node scripts/render.mjs && sudo -u www-data test -r index.html && curl -fsS https://tobilawson.com/debt/data.json -o /dev/null && curl -fsS https://tobilawson.com/ -o /dev/null)
 ```
+
+For the Nigeria Debt Explorer, follow [the collector installation and review guide](deploy/debt.md) once after the first deployment.
 
 ### Pre-rendering
 
