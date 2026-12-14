@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A source-traced explorer of Nigeria's World Bank debt-service and revenue figures from 2023, with explicit definitions and precision labels.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="light">
+  <title>Nigeria Debt-Service Explorer</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#explorer">Skip to explorer</a>
+<header class="masthead container">
+  <a class="wordmark" href="./" aria-label="Nigeria debt explorer home">Nigeria Debt Explorer</a><nav><a href="#explorer">Data</a><a href="#sources">Sources</a><a href="/">Tobi Lawson ↗</a></nav>
+</header>
+<main class="container">
+  <section class="note" aria-label="Revenue illustration" hidden id="note">
+  <div class="story"><small>FEDERAL · STATE · FCT · LOCAL</small>
+  <h1>Where does the<br>revenue go?</h1><p id="finding" aria-live="polite"></p>
+  <div id="compare" role="group" aria-label="Compare measures"><button value="total">Total debt service</button><button value="interest">Interest only</button></div>
+  <div id="years" role="group" aria-label="Select year"></div>
+  <a href="#explorer">Inspect the figures ↓</a></div>
+  <div class="seal" aria-hidden="true"><svg viewBox="-200 -200 400 400" id="engraving"></svg><div><small id="seal-year"></small><strong id="amount"></strong><span id="basis"></span></div></div>
+  </section>
+  <section id="explorer" aria-label="Interactive debt-service explorer">
+    <div class="edition">World Bank · October 2026 <span>Snapshot of 2 November 2026</span></div><div class="toolbar">
+      <fieldset class="measure-switch" disabled id="measures">
+        <legend>Measure</legend>
+        <div class="radio-group"><input type="radio" name="measure" id="total" value="total" checked><label for="total">Total debt service</label><input type="radio" name="measure" id="interest" value="interest"><label for="interest">Interest only <span>(calculated)</span></label></div>
+      </fieldset>
+      <button class="button quiet" type="button" id="download" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg>Download CSV</button>
+    </div>
+    <p id="load-status" role="status" class="load-status">Loading the November 2026 snapshot…</p>
+    <button class="button quiet" type="button" id="retry" hidden>Retry loading</button>
+    <div id="loading-skeleton" class="loading-skeleton" aria-hidden="true"><div class="skeleton-chart"><span></span><span></span><span></span></div><div class="skeleton-inspector"><span></span><span></span><span></span></div></div>
+    <div id="workspace" class="workspace" hidden>
+      <div class="chart-panel">
+        <div class="chart-heading"><h2 id="chart-title">Total debt service</h2><p id="chart-unit">% of government revenue</p></div>
+        <figure class="chart-figure" aria-labelledby="chart-title" aria-describedby="chart-help">
+          <div id="chart" class="chart"></div>
+          <figcaption id="chart-help">Select a point or move through the years below. The table provides the same values.</figcaption>
+        </figure>
+        <div class="year-controls">
+          <button class="button arrow" id="previous" type="button" aria-label="Previous year"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+          <div class="slider-group"><label for="year">Year <output id="year-output" class="num">2025</output></label><input id="year" name="year" type="range" min="2023" max="2026" value="2025" step="1" list="year-ticks"><datalist id="year-ticks"><option value="2023"></option><option value="2024"></option><option value="2025"></option><option value="2026"></option></datalist><div class="year-labels" aria-hidden="true"><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div></div>
+          <button class="button arrow" id="next" type="button" aria-label="Next year"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+        </div>
+        <p id="precision-note" class="precision-note"></p>
+      </div>
+      <aside class="inspector" aria-label="Selected value" aria-live="polite" aria-atomic="true">
+        <div class="inspector-top"><h2 id="selected-year">2025</h2><span id="selected-status" class="tag">Actual year</span></div>
+        <p id="selected-value" class="large-value num">≈49.5<span>%</span></p>
+        <p id="selected-description" class="value-description"></p>
+        <dl class="value-meta"><div><dt>Precision</dt><dd id="selected-precision"></dd></div><div><dt>Coverage</dt><dd>Federal, states, FCT and local governments</dd></div><div><dt>Source location</dt><dd id="selected-location"></dd></div></dl>
+        <p id="selected-note" class="inspector-note"></p>
+        <div id="calculation" class="calculation" hidden></div>
+        <a id="source-link" class="source-link" target="_blank" rel="noopener noreferrer">Open World Bank source <span class="external" aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="definitions" class="definitions" aria-labelledby="definitions-title">
+    <div class="definition-heading"><h2 id="definitions-title">What the ratios measure</h2><p>A lower ratio can reflect higher revenue. It does not necessarily mean lower debt payments.</p></div>
+    <div class="definition-body"><p id="definition-text">Total debt service includes interest and principal repayments. Interest-only ratios exclude principal.</p><p id="comparability-text">The figures here use consolidated government coverage, not federal revenue alone.</p></div>
+  </section>
+
+  <section class="data-section" aria-labelledby="table-title">
+    <div class="section-heading"><h2 id="table-title">The numbers behind the line</h2><span id="table-measure">Total debt service</span></div>
+    <div class="table-wrap"><table><caption class="sr-only">Selected measure from 2023 onward. Choose a year to inspect its source.</caption><thead><tr><th scope="col">Year</th><th scope="col">Share of revenue</th><th scope="col">Status &amp; precision</th><th scope="col">Source</th></tr></thead><tbody id="data-rows"><tr><th scope="row">2025</th><td class="num">About 49.5%</td><td>Published rounded ratio</td><td>World Bank NDU, October 2026, p. 31</td></tr></tbody></table></div>
+    <noscript><p>JavaScript is required for year controls. The report’s p. 31 gives the 2025 total ratio as about 49.5% and interest as 27.3%. Historical total ratios appear only as an unlabelled chart on p. 32.</p></noscript>
+  </section>
+
+  <section id="sources" class="sources-section" aria-labelledby="sources-title">
+    <div class="section-heading"><h2 id="sources-title">Sources &amp; validation</h2><span>One edition. Explicit precision.</span></div>
+    <p class="source-intro">World Bank, <cite>Beyond the Federal Purse: How Higher Revenues Shaped State Priorities</cite>, October 2026. Figures were checked against the original PDF text and chart, not media summaries.</p>
+    <details><summary>Inspect the source figures</summary><div class="source-images"><figure><a href="world-bank-figure-1-24.png" target="_blank" rel="noopener"><img src="world-bank-figure-1-24.png" width="896" height="410" loading="lazy" alt="World Bank Figure 1.24, showing unlabelled annual debt-service and interest ratios from 2015 to 2025 and its source attribution."></a><figcaption>Figure 1.24, p. 32. Original chart; click to enlarge. Source: OAGF, BIRs, DMO and World Bank.</figcaption></figure><figure><a href="world-bank-fiscal-table.png" target="_blank" rel="noopener"><img src="world-bank-fiscal-table.png" width="876" height="1143" loading="lazy" alt="World Bank fiscal table on page 63. Revenue as a percent of GDP is 5.6, 8.8, 9.5 and 10.8 in 2023 to 2026; interest expense is 2.6, 2.4, 2.6 and 2.4."></a><figcaption>Key Fiscal Indicators, p. 63. Source inputs and coverage notes; click to enlarge. © World Bank.</figcaption></figure></div></details>
+    <details><summary>What is verified, calculated, or missing?</summary><div class="method-content"><ul><li><strong>Published:</strong> p. 31 states about 49.5% for total debt service and 27.3% for interest in 2025. Footnote 8 specifies consolidated government coverage.</li><li><strong>Chart approximations:</strong> 2023 and 2024 total ratios are read coarsely from Figure 1.24 and rounded to the nearest 5 percentage points. These are not exact observations; no precise year-on-year change is calculated from them.</li><li><strong>Calculated:</strong> interest expense ÷ total net revenue × 100, using p. 63. Inputs are rounded to 0.1% of GDP. The 2025 result is 27.4%, versus 27.3% reported in the text. 2026 inputs are estimates.</li><li><strong>Missing:</strong> no verified exact 2026 total ratio is entered. There is no extrapolation. This is a manual snapshot, not a live World Bank API series.</li></ul><p>The p. 63 notes define revenue net of collection costs and deductions, excluding education tax and non-dividend government-enterprise revenues. The fiscal accounts incorporate updated state audited accounts and additional spending. Earlier NDU editions, federal-only figures, external-debt-only indicators and half-year ratios are not spliced into this series.</p></div></details>
+    <details><summary>Reproduce this snapshot</summary><div class="method-content"><p>Retrieved and checked on 2 November 2026. <a href="data.json" target="_blank" rel="noopener">Open the source-labelled JSON</a> or download the CSV above. The export preserves missing values, calculation inputs, precision flags and page links.</p><p class="hash-label">SHA-256 of the original source PDF</p><code class="hash">341b98431b8d4c4ba7ed89f03140ae855c67f0e6de7266ef4be5a69f7461969d</code><p><a id="report-link" href="https://documents1.worldbank.org/curated/en/099100726183025290/pdf/P513192-9694adf7-8564-447a-8518-63636f20d2c6.pdf" target="_blank" rel="noopener noreferrer">Full World Bank report</a> <span class="source-separator">/</span> <a href="https://documents.worldbank.org/en/publication/documents-reports/documentdetail/099100726183025290" target="_blank" rel="noopener noreferrer">World Bank catalogue record</a></p></div></details>
+  </section>
+</main>
+<footer class="container footer"><span>Nigeria / Fiscal notebook</span><span>Data: World Bank and cited Nigerian fiscal sources.<br>Independent explorer. Snapshot: 2 November 2026.</span></footer>
+</body>
+</html>

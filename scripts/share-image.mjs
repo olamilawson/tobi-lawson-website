@@ -3,6 +3,7 @@
 // site's bone background, with its date, summary and the author's name.
 // Drawn as SVG, rasterised by resvg with the two fonts in scripts/fonts
 // (both SIL Open Font License; the licences sit beside them).
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
@@ -54,6 +55,14 @@ export function shareImage(post, settings = {}) {
   const meta = [post.category, post.date].filter(Boolean).join("  ·  ").toUpperCase();
   const author = settings.siteTitle || "Tobi Lawson";
 
+  const slug = String(post.url).split('/').pop().replace(/\.html$/, '');
+  const art = { 'ants-pigeons-and-the-org-chart':'ants', 'why-some-things-are-harder-than-others':'stairs', 'product-rules':'products' }[slug];
+  if (art) {
+    const image = fs.readFileSync(path.join(fonts,'../../assets',art+'.jpg')).toString('base64');
+    const lines = wrap(post.title,17,5);
+    const cover = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630"><rect width="1200" height="630" fill="#f5f2e9"/><image x="610" width="590" height="630" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,'+image+'"/><g font-family="Playfair Display" fill="#24251f"><text x="48" y="85" font-size="34">'+xml(author)+'</text>'+lines.map((l,i)=>'<text x="48" y="'+(215+i*70)+'" font-size="54">'+xml(l)+'</text>').join('')+'</g></svg>';
+    return new Resvg(cover,{font:{fontFiles:FONT_FILES,loadSystemFonts:false}}).render().asPng();
+  }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="#f4f4f2"/>
   <rect x="${LEFT}" y="96" width="56" height="4" fill="#ff3d00"/>

@@ -27,6 +27,10 @@ RewriteRule ^admin/?$ admin.html [L]
 <FilesMatch "\.(md|sql|json|toml|yml|yaml)$">
   Require all denied
 </FilesMatch>
+# Only the explorer's public snapshot is served as JSON.
+<If "%{REQUEST_URI} == '/debt/data.json'">
+  Require all granted
+</If>
 <Files ".htaccess">
   Require all denied
 </Files>

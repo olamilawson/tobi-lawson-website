@@ -42,7 +42,7 @@ try {
 // Pages that are not part of the public site, or not rendered from content.
 const SKIP = new Set(["admin.html", "admin/index.html", "now.html", "now/index.html"]);
 // agent/ is the personal agent (its own service); desk/ is its built page, not content.
-const SKIP_DIRS = new Set(["node_modules", "scripts", "assets", "agent", "desk", "docs"]);
+const SKIP_DIRS = new Set(["node_modules", "scripts", "assets", "agent", "desk", "docs", "debt"]);
 
 function pages(dir = root, rel = "") {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -195,7 +195,7 @@ function llms(doc) {
 
 function sitemap(doc) {
   const day = String(doc.updatedAt || new Date().toISOString()).slice(0, 10);
-  const fixed = ["/", "/writing/", "/projects/", "/books/", "/about/", "/course/", "/ola/"];
+  const fixed = ["/", "/writing/", "/projects/", "/books/", "/about/", "/course/", "/ola/", "/ideas/"];
   // Fragment URLs (console essays, chapters) are one page to a crawler, so
   // only essays with a path of their own get an entry.
   const essays = doc.collections.posts.map((p) => String(p.url || "")).filter((u) => u && !u.includes("#"));

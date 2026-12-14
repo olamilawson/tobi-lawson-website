@@ -1,0 +1,37 @@
+{
+  "country": "Nigeria",
+  "snapshotDate": "2026-11-02",
+  "edition": "October 2026 Nigeria Development Update",
+  "sourceTitle": "Beyond the Federal Purse: How Higher Revenues Shaped State Priorities",
+  "sourceUrl": "https://documents1.worldbank.org/curated/en/099100726183025290/pdf/P513192-9694adf7-8564-447a-8518-63636f20d2c6.pdf",
+  "catalogUrl": "https://documents.worldbank.org/en/publication/documents-reports/documentdetail/099100726183025290",
+  "sourceSha256": "341b98431b8d4c4ba7ed89f03140ae855c67f0e6de7266ef4be5a69f7461969d",
+  "coverage": "Consolidated government: federal government, states, Federal Capital Territory and local governments",
+  "years": [2023, 2024, 2025, 2026],
+  "series": {
+    "total": {
+      "label": "Total debt service",
+      "unit": "% of government revenue",
+      "definition": "Total debt service, including interest and principal repayments, relative to consolidated government revenue. This is the report's debt-service measure, not a federal-only ratio.",
+      "comparability": "Compare years within this October 2026 edition. Do not join this line to interest-only, federal-only, half-year or older-edition ratios.",
+      "points": [
+        {"year": 2023, "value": 90, "status": "Actual year", "precision": "chart_approximation", "display": "≈90%", "page": 32, "location": "Figure 1.24, left panel", "note": "Coarse reading of the unlabelled World Bank chart, rounded to the nearest 5 percentage points. An exact numerical ratio is not supplied in the report. Use the source figure to inspect the trajectory; do not cite 90% as an exact observation."},
+        {"year": 2024, "value": 50, "status": "Actual year", "precision": "chart_approximation", "display": "≈50%", "page": 32, "location": "Figure 1.24, left panel", "note": "Coarse reading of the unlabelled World Bank chart, rounded to the nearest 5 percentage points. An exact numerical ratio is not supplied in the report. Use the source figure to inspect the trajectory; do not cite 50% as an exact observation."},
+        {"year": 2025, "value": 49.5, "status": "Actual year", "precision": "reported_rounded", "display": "≈49.5%", "page": 31, "location": "Debt-service paragraph and footnote 8", "note": "The World Bank states that total debt service fell to about 49.5 percent of revenue in 2025. The word ‘about’ is retained here: 49.5 is the published number, not an unrounded exact ratio.", "publishedValue": 49.5, "publishedQualifier": "about", "interestReported": 27.3},
+        {"year": 2026, "value": null, "status": "Not quantified here", "precision": "unavailable", "display": "Not available", "page": 32, "location": "Figure 1.24 ends in 2025", "note": "No exact full-year 2026 total debt-service ratio was verified in the report. The October presentation shows a projected increase in a chart, but it is not imported into this report-based series. No point is interpolated or extrapolated."}
+      ]
+    },
+    "interest": {
+      "label": "Interest only",
+      "unit": "% of net government revenue",
+      "definition": "Interest expense divided by total net revenue, multiplied by 100. Both inputs are the whole-Federation fiscal-table entries expressed as a percentage of GDP. Principal repayments are excluded.",
+      "comparability": "Compare within this calculated series only. Inputs are rounded to 0.1% of GDP, so calculated ratios are approximate and can differ from the report's ratios based on underlying data.",
+      "points": [
+        {"year": 2023, "interestGdp": 2.6, "revenueGdp": 5.6, "status": "Actual", "precision": "calculated_rounded_inputs", "page": 63, "location": "Key Fiscal Indicators: Total revenue; Interest expense", "note": "Calculated from the two published fiscal-table rows. The result excludes principal and is approximate because both inputs are rounded."},
+        {"year": 2024, "interestGdp": 2.4, "revenueGdp": 8.8, "status": "Actual", "precision": "calculated_rounded_inputs", "page": 63, "location": "Key Fiscal Indicators: Total revenue; Interest expense", "note": "Calculated from the two published fiscal-table rows. The result excludes principal and is approximate because both inputs are rounded."},
+        {"year": 2025, "interestGdp": 2.6, "revenueGdp": 9.5, "status": "Actual", "precision": "calculated_rounded_inputs", "page": 63, "location": "Key Fiscal Indicators: Total revenue; Interest expense", "note": "The rounded table inputs give 27.4%. Separately, the text on page 31 reports an interest-to-revenue ratio of 27.3%. This small difference is consistent with calculating from rounded inputs; the two values are not silently substituted.", "interestReported": 27.3},
+        {"year": 2026, "interestGdp": 2.4, "revenueGdp": 10.8, "status": "Estimate", "precision": "calculated_rounded_inputs", "page": 63, "location": "Key Fiscal Indicators, 2026 Est column", "note": "The World Bank labels the 2026 fiscal inputs ‘Est’. This is a calculated interest-only estimate, not an observed full-year total debt-service ratio."}
+      ]
+    }
+  }
+}

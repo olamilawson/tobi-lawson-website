@@ -13,13 +13,13 @@ const renderedRoot = process.argv.includes('--rendered') ? path.join(root, '.ren
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
-  ".ico": "image/x-icon", ".json": "application/json", ".xml": "application/xml", ".txt": "text/plain"
+  ".ttf": "font/ttf", ".ico": "image/x-icon", ".json": "application/json", ".xml": "application/xml", ".txt": "text/plain"
 };
 
 function resolve(urlPath) {
   const clean = path.normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, "");
   const base = path.join(root, clean);
-  if (!base.startsWith(root)) return null;
+  if (/\.zip$/i.test(clean) || !base.startsWith(root)) return null;
   const renderedBase = renderedRoot ? path.join(renderedRoot, clean) : null;
   const candidates = [
     ...(renderedBase ? [renderedBase, renderedBase + '.html', path.join(renderedBase, 'index.html')] : []),

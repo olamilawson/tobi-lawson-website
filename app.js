@@ -12,11 +12,11 @@
  * All author-supplied text is escaped before it reaches innerHTML.
  */
 
-import { enhanceFeel } from "/atmosphere.js?v=3.27.0";
+import { enhanceFeel } from "/atmosphere.js?v=3.28.0";
 
-import { loadContent, onContentUpdated, esc, escUrl, renderProse, renderLines } from "/content-store.js?v=3.27.0";
-import { subscribeToCloud } from "/supabase.js?v=3.27.0";
-import { FIELD_BY_KEY, PROJECT_GROUPS } from "/content-schema.js?v=3.27.0";
+import { loadContent, onContentUpdated, esc, escUrl, renderProse, renderLines } from "/content-store.js?v=3.28.0";
+import { subscribeToCloud } from "/supabase.js?v=3.28.0";
+import { FIELD_BY_KEY, PROJECT_GROUPS } from "/content-schema.js?v=3.28.0";
 
 // ---------------------------------------------------------------------------
 // Singleton fields
@@ -560,6 +560,22 @@ export function applyAll(doc, { prerender = false } = {}) {
   applyNewsletter(doc.settings);
   applyCurrently(doc.settings);
   applyArticleContents();
+  const art = { "ants-pigeons-and-the-org-chart": "ants", "why-some-things-are-harder-than-others": "stairs", "product-rules": "products" };
+  for (const link of document.querySelectorAll('.essay-lead, #writing-catalog .grid-item > a, [data-cms-post] .article-header')) {
+    const slug = (link.getAttribute('href') || window.location.pathname).split('/').pop().replace(/\.html$/, '');
+    if (art[slug] && !link.querySelector('.plate')) {
+      const img = document.createElement('img');
+      img.className = 'plate';
+      img.setAttribute('src','/assets/'+art[slug]+'.jpg');
+      img.setAttribute('alt','');
+      if (link.tagName === 'A') {
+        img.setAttribute('loading','lazy');
+        link.prepend(img);
+      }
+      else link.appendChild(img);
+    }
+  }
+  if (!prerender) document.dispatchEvent(new Event('journal-ready'));
   if (!prerender) enhanceFeel(doc);
 }
 
@@ -609,7 +625,7 @@ function initSmoothScroll() {
   document.querySelectorAll('a[href^="#"]:not([href*="="])').forEach((anchor) => {
     anchor.addEventListener("click", function (e) {
       const targetId = this.getAttribute("href");
-      if (targetId === "#") return;
+      if (this.closest("#topics") || targetId === "#") return;
       const target = document.querySelector(targetId);
       if (target) {
         e.preventDefault();
@@ -631,7 +647,7 @@ function initOlaStage() {
   const load = () => {
     if (started) return;
     started = true;
-    import("/desk/assets/showcase.js?v=3.27.0").catch(() => {});
+    import("/desk/assets/showcase.js?v=3.28.0").catch(() => {});
   };
   if (typeof IntersectionObserver === "undefined") return load();
   const io = new IntersectionObserver((entries) => {
