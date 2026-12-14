@@ -1030,9 +1030,12 @@ function DebtNotice() {
         const res=await fetch("/debt/live/monitor.json",{cache:"no-store",signal:controller.signal});
         if(!res.ok) return;
         const state=await res.json();
-        const faults=Object.values(state.feeds as Record<string,{failed?:boolean}>).filter(x=>x.failed).length;
-        const count=state.reviews.length;
-        setNotice(count || faults ? "Debt Explorer · "+count+" awaiting review · "+faults+" failed checks" : "");
+        const names:Record<string,string>={stock:"DMO stock",domestic:"DMO domestic",external:"DMO external",budget:"Budget Office",imf:"IMF",bank:"World Bank",cbn:"CBN"};
+        const faults=Object.entries(state.feeds as Record<string,{failed?:boolean;failures?:number}>)
+          .filter(([,f])=>f.failed && (f.failures??0)>=3)
+          .map(([key,f])=>(names[key]??key)+" ("+f.failures+" failed checks)");
+        if(state.reviews.length) faults.unshift(state.reviews.length+" awaiting review");
+        setNotice(faults.length ? "Debt Explorer · "+faults.join(" · ") : "");
       } catch { /* The optional feed never blocks the owner's day. */ }
     }
     void refresh();

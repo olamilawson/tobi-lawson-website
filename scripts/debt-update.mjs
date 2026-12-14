@@ -14,7 +14,8 @@ const dir=fileURLToPath(new URL('../debt/',import.meta.url));
 const vault=path.resolve(process.env.DEBT_STATE || path.join(os.homedir(),'.tobi-debt'));
 check(vault!==path.dirname(dir) && !vault.startsWith(path.dirname(dir)+path.sep),'Keep private sources outside the web root');
 const live=path.join(dir,'live');
-const today=new Date().toISOString().slice(0,10);
+const now=new Date();
+const today=now.toISOString().slice(0,10);
 const stateFile=path.join(vault,'state.json');
 const seed=path.join(dir,'monitor.json');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
@@ -72,27 +73,38 @@ function publish(key,entry,event){
   record(key,event,entry.id,detail);
 }
 async function collect(key,manual){
-  const [days,url]=feeds[key], old=state.feeds[key];
-  if(!manual && !process.argv.includes('--force') && old?.checked && !old.failed && Date.parse(today)-Date.parse(old.checked)<days*86400000)return;
-  const body=manual?null:await get(url);
+  const [,url]=feeds[key], old=state.feeds[key];
+
   const structured=['imf','cbn'].includes(key);
-  const source=manual?old?.discovered:structured?url:await findReport(key,body,get);
+  let listing=url, body, source=manual?old?.discovered:url;
+  if(!manual){
+    try{
+      body=await get(url);
+      if(!structured)source=await findReport(key,body,get);
+      check(source,'No matching report');
+    }catch(err){
+      if(key!=='stock' || ['ENOSPC','EACCES','EROFS','EDQUOT','EIO'].includes(err.code))throw err;
+      listing='https://www.dmo.gov.ng/total-public-debts';
+      source=await findReport(key,await get(listing),get);
+    }
+  }
   check(source,'No matching report');
-  if(!structured) state.feeds[key]={...old,key,listing:url,discovered:source};
+  if(!structured) state.feeds[key]={...old,key,listing,discovered:source};
   const original=manual?fs.readFileSync(manual):structured?body:await get(source);
   if(!structured)check(original.subarray(0,5).toString()==='%PDF-','Expected PDF');
   const id=archive(original);
   if(state.rejected?.[key]===id){
-    state.feeds[key]={...old,key,checked:today,failed:false,listing:url};
+    state.feeds[key]={...old,key,checked:today,failed:false,listing};
     return;
   }
   const data=structured?extract(key,original,today):null;
-  const item={key,source,id,checked:today,data,listing:url,manual:Boolean(manual)};
+  const item={key,source,id,checked:today,data,listing,manual:Boolean(manual)};
   const same=old?.id===id || (structured && JSON.stringify(old?.data)===JSON.stringify(data));
   const base=read(path.join(dir,'data.json'));
   if(!structured && key==='bank' && source===base.sourceUrl && base.sourceSha256!==id)console.warn('World Bank source hash differs from pinned edition');
   if(same || (!manual && key==='bank' && id===base.sourceSha256)){
     if(structured)state.reviews=state.reviews.filter(r=>r.key!==key);
+    item.verified=today;
     if(!same)publish(key,item,'Matched archived edition');
     else state.feeds[key]=item;
   } else if(!structured || needsReview(key,old?.data,data) || state.reviews.some(r=>r.key===key && structured)){
@@ -109,14 +121,16 @@ async function collect(key,manual){
       state.reviews.push(item);
       record(key,'Awaiting review',id);
     }
-    state.feeds[key]={...old,key,checked:today,failed:false,listing:url};
-  } else publish(key,item,'Validated update');
+    state.feeds[key]={...old,key,checked:today,failed:false,listing};
+  } else publish(key,{...item,verified:today},'Validated update');
   console.log(key,source,id.slice(0,12));
 }
 const [command='refresh',key,id,file]=process.argv.slice(2);
 if(command==='import'){
   check(['stock','external','domestic','budget','bank'].includes(key) && fs.statSync(id).size<96000000,'Expected a local PDF for a discovered report');
+  const previous=state.feeds[key];
   await collect(key,id);
+  state.feeds[key]=previous; // importing an offline copy is not a successful network check
 }else if(command==='review'){
   console.log(JSON.stringify(state.reviews,null,2));
 } else if(command==='approve' || command==='reject'){
@@ -142,7 +156,10 @@ if(command==='import'){
         state.observations.unshift({year,page,measure,unit,value,scope,status,method,key,id,source:r.source,approved:today});
       }
     }
-    publish(key,r,'Approved after review');
+    const current=state.feeds[key];
+    // Reviewing a saved document cannot cure a later retrieval failure.
+    const health=Object.fromEntries(['checked','attempt','failed','failures','retryAfter','discovered','error'].filter(k=>k in current).map(k=>[k,current[k]]));
+    publish(key,{...r,...health,checked:current.checked,verified:today},'Approved after review');
   }else{
     state.rejected??={};
     state.rejected[key]=id;
@@ -150,14 +167,38 @@ if(command==='import'){
   }
   state.reviews=state.reviews.filter(x=>x!==r);
 } else if(command==='refresh'){
-  await Promise.all(Object.keys(feeds).map(async key=>{
-    try{await collect(key);}
-    catch(err){
+  const due=Object.keys(feeds).filter(key=>{
+    const previous=state.feeds[key];
+    if(process.argv.includes('--force'))return true;
+    if(previous?.failed)return !previous.retryAfter || Date.parse(previous.retryAfter)<=now.getTime();
+    return !previous?.checked || Date.parse(today)-Date.parse(previous.checked)>=feeds[key][0]*86400000;
+  });
+  await Promise.all(due.map(async key=>{
+    const old=state.feeds[key];
+    const priorVerified=old && 'verified' in old ? old.verified : (old?.id && !state.reviews.some(r=>r.key===key) ? old.checked : null);
+    try{
+      await collect(key);
+      const entry=state.feeds[key];
+      Object.assign(entry,{failed:false,failures:0,attempt:now.toISOString(),verified:entry.verified??priorVerified});
+      delete entry.retryAfter;
+      delete entry.error;
+      if(old?.failed) console.log(key,'recovered');
+    }catch(err){
+      // Local archive failures are fatal even if other providers are healthy.
+      if(['ENOSPC','EACCES','EROFS','EDQUOT','EIO'].includes(err.code))throw err;
+      const failures=(old?.failures??(old?.failed?1:0))+1;
+      const error=err.message.match(/returned error: (\d{3})/)?.[1];
       console.error(key,err.message);
-      state.feeds[key]={...state.feeds[key],key,listing:feeds[key][1],failed:true,attempt:today};
-      process.exitCode=1;
+      state.feeds[key]={listing:feeds[key][1],...state.feeds[key],key,failed:true,failures,
+        verified:priorVerified,attempt:now.toISOString(),error:error?'HTTP '+error:'Check failed',
+        retryAfter:new Date(now.getTime()+5*3600000).toISOString()};
     }
   }));
+  const failed=Object.keys(feeds).filter(k=>state.feeds[k]?.failed);
+  const status=!failed.length?'success':failed.length===Object.keys(feeds).length?'failure':'partial';
+  if(due.length) state.run={at:now.toISOString(),status,attempted:due,failed};
+  console.log('Debt collection:',status,'| checked:',due.join(', ')||'none due','| unavailable:',failed.join(', ')||'none');
+  if(status==='failure')process.exitCode=1;
 }else throw Error('Expected refresh, review, approve or reject');
 if(command!=='review'){
   write(stateFile,JSON.stringify(state));

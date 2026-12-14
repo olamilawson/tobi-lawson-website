@@ -98,9 +98,18 @@ function ledger(state){
     if(!f)continue;
     const review=state.reviews.find(r=>r.key===key);
     const row=node('div','');
-    const status=f.failed?'Check failed · '+f.attempt:review?'Awaiting review · '+review.checked:'Checked · '+f.checked;
-    row.append(link(label,f.source||f.listing),node('span',status));
-    if(review || f.discovered)row.append(link('Report',review?.source||f.discovered));
+    const checked=f.checked||'No successful check yet';
+    const health=node('span',f.failed?(f.error||'Check failed')+' · '+(f.attempt||'').slice(0,16).replace('T',' '):'Checked · '+checked);
+    if(f.failed)health.append(node('small',f.checked?'Last successful check · '+checked:checked));
+    if(f.failed && f.failures)health.append(node('small',f.failures+' consecutive failed '+(f.failures===1?'check':'checks')));
+    if(f.verified)health.append(node('small','Data verified · '+f.verified));
+    if(review)health.append(node('small','Awaiting review · '+review.checked));
+    row.append(link(label,f.listing||f.source),health);
+    if(f.failed && ['stock','domestic','external'].includes(key) && f.discovered && !review){
+      const name=new URL(f.discovered).pathname.split('/').at(-2).replace(/^\d+-/,'').replaceAll('-',' ').replace(/^nigeria s /, 'Nigeria’s ').replace(/^./,c=>c.toUpperCase());
+      row.firstChild.append(node('small','Listed · '+name));
+    }
+    if(review || (f.source && f.source!==f.listing))row.append(link('Report',review?.source||f.source));
     el('feed-list').append(row);
   }
   const latest=state.observations.filter(o=>o.key==='bank' && o.measure==='Total debt service / revenue' && o.unit==='%' && o.scope==='Consolidated government' && o.status==='actual' && o.year>=2025).sort((a,b)=>b.year-a.year)[0];

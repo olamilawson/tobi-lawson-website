@@ -56,3 +56,6 @@
 
 #latest-report{padding:24px 0;font:22px var(--font-body)}
 #latest-report p{font:15px var(--font-display);margin-top:10px}
+
+#feed-list small{display:block;color:var(--color-muted);font:14px/1.5 var(--font-display);margin-top:4px;overflow-wrap:anywhere}
+#feed-list a{align-self:start}

@@ -1,8 +1,8 @@
 [Unit]
-Description=Check due fiscal publications daily
+Description=Check due fiscal publications and retry unavailable sources
 
 [Timer]
-OnCalendar=*-*-* 06:15:00 Africa/Lagos
+OnCalendar=*-*-* 06,12,18:15:00 Africa/Lagos
 Persistent=true
 OnBootSec=5min
 Unit=debt.service

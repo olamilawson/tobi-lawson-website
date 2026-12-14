@@ -70,6 +70,52 @@ try{
   assert.equal(result.status,0,result.stderr);
   assert.match(result.stdout,/Supabase archive confirmed/);
   console.log('PASS: mock Supabase archive');
+
+  // Run the real scheduler logic with deterministic source responses.
+  const fake=path.join(work,'sources.mjs');
+  fs.writeFileSync(fake,`import cp from 'node:child_process';
+    import {syncBuiltinESMExports} from 'node:module';
+    import {promisify} from 'node:util';
+    const mock=async (cmd,args)=>{
+      const url=args.at(-1);
+      if(cmd==='pdftotext')return {stdout:'Debt service 50'};
+      if(process.env.RECOVER && url.includes('dmo.gov.ng')){
+        if(url.endsWith('/file'))return {stdout:Buffer.from('%PDF-recovered')};
+        if(url.endsWith('/total-public-debt'))throw Error('Primary index unavailable');
+        return {stdout:Buffer.from('<a href="/11-total-debt/file">PDF</a>')};
+      }
+      throw Error('returned error: 403');
+    };
+    cp.execFile=Object.assign(()=>{}, {[promisify.custom]:mock});
+    syncBuiltinESMExports();`);
+  const refresh=(recover=false)=>spawnSync(process.execPath,['--import',pathToFileURL(fake).href,path.join(scripts,'debt-update.mjs'),'refresh'],{env:{...process.env,RECOVER:recover?'1':'',DEBT_STATE:vault,DEBT_SUPABASE_URL:''},encoding:'utf8'});
+  const today=new Date().toISOString().slice(0,10);
+  const good=Object.fromEntries(['imf','cbn','budget','bank','domestic','external'].map(key=>[key,{key,checked:today}]));
+  save({...initial,feeds:{...good,stock:{key:'stock',failed:true,attempt:today,checked:'2025-01-01',id:'old'}}});
+  const partial=refresh();
+  assert.equal(partial.status,0,partial.stderr);
+  assert.deepEqual(load().run.attempted,['stock']);
+  assert.equal(load().run.status,'partial');
+  assert.equal(load().feeds.stock.failures,2);
+  assert.equal(load().feeds.stock.checked,'2025-01-01');
+  assert.match(refresh().stdout,/none due/);
+  assert.equal(load().feeds.stock.failures,2);
+  function expire(){const s=load(); s.feeds.stock.retryAfter='2000-01-01';save(s)}
+  expire();
+  assert.equal(refresh().status,0);
+  assert.equal(load().feeds.stock.failures,3);
+  expire();
+  const recovered=refresh(true);
+  assert.equal(recovered.status,0,recovered.stderr);
+  assert.equal(load().feeds.stock.failures,0);
+  assert.equal(load().feeds.stock.verified,'2025-01-01');
+  assert.equal(load().run.status,'success');
+  assert.equal(load().reviews.length,1);
+  assert.match(load().feeds.stock.listing,/total-public-debts$/);
+  save(initial);
+  assert.equal(refresh().status,1);
+  assert.equal(load().run.status,'failure');
+  console.log('PASS: partial outage, cooldown, streak, alternate listing, recovery, complete outage');
   console.log('PASS: rates, revisions, origin checks, duplicate imports, approval, invalid evidence, rejection');
 }finally{
   fs.rmSync(work,{recursive:true,force:true});
