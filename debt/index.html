@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="notebook.css">
   <script src="app.js" defer></script>
-  <script type="module" src="notebook.js"></script>
+  <script type="module" src="notebook.js?v=3.30.0"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to explorer</a>
@@ -117,7 +117,7 @@
   <section id="updates" class="folio">
     <div class="section-heading"><h2>Publication ledger</h2><span>Source checks and revisions · UTC</span></div>
     <p>New reports wait for editorial review. The October 2026 charts above preserve their original edition.</p>
-    <div id="feed-list"></div><div id="observations"></div>
+    <div id="feed-list"></div><div id="observations"></div><div id="reviewed-facts"></div>
     <details><summary>Revision history</summary><div id="log"></div></details>
   </section>
   <section id="sources" class="sources-section" aria-labelledby="sources-title">
@@ -129,5 +129,6 @@
   </section>
 </main>
 <footer class="container footer"><span>Nigeria / Fiscal notebook</span><span>Data: World Bank and cited Nigerian fiscal sources.<br>Independent explorer. World Bank edition dated 2 November 2026.</span></footer>
+  <script type="module" src="/reader.js?v=3.30.0"></script>
 </body>
 </html>

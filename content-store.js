@@ -44,13 +44,13 @@ export function escUrl(value) {
  * extract ourselves, so nothing out of the document reaches the iframe src
  * verbatim. A host we do not recognise is rendered as a plain link instead.
  */
-function embedFor(rawUrl) {
+export function embedFor(rawUrl) {
   const url = String(rawUrl || "").trim();
   let m;
 
-  m = url.match(/^https?:\/\/(?:www\.)?youtube\.com\/watch\?(?:.*&)?v=([A-Za-z0-9_-]{6,20})/i)
+  m = url.match(/^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/watch\?(?:.*&)?v=([A-Za-z0-9_-]{6,20})/i)
    || url.match(/^https?:\/\/youtu\.be\/([A-Za-z0-9_-]{6,20})/i)
-   || url.match(/^https?:\/\/(?:www\.)?youtube\.com\/embed\/([A-Za-z0-9_-]{6,20})/i);
+   || url.match(/^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{6,20})/i);
   if (m) return { src: "https://www.youtube-nocookie.com/embed/" + m[1], title: "YouTube video" };
 
   m = url.match(/^https?:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d{6,12})/i)
@@ -70,7 +70,13 @@ function applyMarks(escaped) {
     if (part.length > 2 && part.startsWith(TICK) && part.endsWith(TICK)) {
       return "<code>" + part.slice(1, -1) + "</code>";
     }
-    return part
+    let formatted=part;
+    for(let depth=0;depth<5;depth++){
+      const next=formatted.replace(/\{(sup|sub|u|s|mark):([^{}\n]+)\}/g, "<$1>$2</$1>");
+      if(next===formatted)break;
+      formatted=next;
+    }
+    return formatted
       .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
   }).join("");
@@ -249,6 +255,16 @@ export function renderProse(value) {
       if (b.startsWith("###")) return "<h3>" + renderInline(b.replace(/^###\s*/, ""), notes) + "</h3>";
       if (b.startsWith("##")) return "<h2>" + renderInline(b.replace(/^##\s*/, ""), notes) + "</h2>";
 
+      const audio=b.match(/^@audio\((https:\/\/[^\s)]+)\)$/);
+      if(audio)return '<audio controls preload="none" src="'+esc(audio[1])+'" style="width:100%"></audio>';
+      if(b.startsWith("|")&&b.endsWith("|")){
+        const rows=b.split("\n").map(l=>l.trim().slice(1,-1).split("|").map(c=>c.trim()));
+        if(rows.length>1&&rows.every(r=>r.length===rows[0].length)&&rows[1].every(c=>/^---+$/.test(c))){
+          const cells=(r,tag)=>"<tr>"+r.map(c=>"<"+tag+">"+renderInline(c,notes)+"</"+tag+">").join("")+"</tr>";
+          return '<div class="prose-table" style="overflow:auto"><table><thead>'+cells(rows[0],"th")+"</thead><tbody>"+
+            rows.slice(2).map(r=>cells(r,"td")).join("")+"</tbody></table></div>";
+        }
+      }
       const embed = renderEmbed(b);
       if (embed) return embed;
 

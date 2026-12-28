@@ -1,0 +1,9 @@
+[Unit]
+Description=Check NBS for alternative stock reports
+
+[Timer]
+OnCalendar=*-*-* 08:20:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

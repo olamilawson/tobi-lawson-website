@@ -11,7 +11,7 @@ function visit(dir) {
     if (entry.isDirectory() && dir===root && entry.name==='scripts') {
       // Let the isolated timer traverse only its own source files.
       fs.chmodSync(file,0o711);
-      for(const name of ['debt-feeds.mjs','debt-update.mjs']) {
+      for(const name of ['debt-feeds.mjs','debt-update.mjs','debt-inbox.mjs','nbs.mjs']) {
         const target=path.join(file,name);
         if(fs.lstatSync(target).isFile()) fs.chmodSync(target,0o644);
       }

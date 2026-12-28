@@ -148,3 +148,20 @@ async function load(){
   el('monitor-status').textContent='History unavailable. Reload to retry. The simulator works independently.';
 }
 load();
+
+// Supplemental facts are separate from the pinned series and its denominator.
+async function loadFacts(){
+  const {supabase}=await import('/supabase.js?v=3.28.0');
+  const {data,error}=await supabase.rpc('published_debt');
+  if(error)throw error;
+  const panel=el('reviewed-facts');
+  if(data.length)panel.append(node('h3','Reviewed figures'));
+  for(const r of data){
+    const period=r.starts===r.period?r.period:r.starts+' to '+r.period;
+    const p=node('p',[period,({stock:"Public debt",domestic:"Domestic service",external:"External service"})[r.feed],r.coverage,Number(r.amount).toLocaleString('en',{maximumFractionDigits:12})+' '+r.unit].join(' · ')+'. ');
+    if(r.citation.startsWith('https://'))p.append(link(r.publisher+' · p. '+r.page,r.citation));
+    if(r.publisher==='NBS')p.append(' Based on DMO data.');
+    panel.append(p);
+  }
+}
+loadFacts().catch(()=>{el('reviewed-facts').textContent='Supplemental figures unavailable. Reload to retry.'});

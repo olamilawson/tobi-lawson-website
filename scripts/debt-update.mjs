@@ -191,7 +191,7 @@ if(command==='import'){
       console.error(key,err.message);
       state.feeds[key]={listing:feeds[key][1],...state.feeds[key],key,failed:true,failures,
         verified:priorVerified,attempt:now.toISOString(),error:error?'HTTP '+error:'Check failed',
-        retryAfter:new Date(now.getTime()+5*3600000).toISOString()};
+        retryAfter:new Date(now.getTime()+(failures>=7?48:failures>=3?24:5)*3600000).toISOString()};
     }
   }));
   const failed=Object.keys(feeds).filter(k=>state.feeds[k]?.failed);

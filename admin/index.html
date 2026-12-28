@@ -344,7 +344,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/base.css?v=3.28.0" />
-  <link rel="stylesheet" href="/style.css?v=3.28.0" />
+  <link rel="stylesheet" href="/style.css?v=3.30.0" />
+  <link rel="stylesheet" href="/studio.css?v=3.30.0">
 </head>
 <body>
 
@@ -372,7 +373,7 @@
   <!-- Console -->
   <div id="adminConsole" style="display: none;">
     <header class="header-nav fade-up" style="margin-bottom: 3rem;">
-      <a href="/" class="meta-brand">Tobi Lawson <span class="meta" style="color: var(--text-muted); margin-left: 0.5rem;">[Console]</span></a>
+      <a href="/" class="meta-brand">Tobi Lawson <span class="meta" style="color: var(--text-muted); margin-left: 0.5rem;">Studio</span></a>
       <nav class="meta-links meta" aria-label="Console Navigation">
         <span id="cloudStatusIndicator" class="cloud-status-pill meta">☁️ Cloud sync active</span>
         <a href="/" target="_blank" rel="noopener">View Live Site ↗</a>
@@ -381,13 +382,7 @@
     </header>
 
     <main id="main">
-      <section class="hero page-hero fade-up" style="margin-bottom: 3rem;">
-        <h1>Editorial Console</h1>
-        <p class="hero-subtitle">
-          Every piece of text, every link, every image on the public site is editable here.
-          Changes publish to readers as soon as you save.
-        </p>
-      </section>
+      <h1 class="studio-title">Editorial desk</h1>
 
       <div id="adminTabs" class="admin-tabs fade-up"></div>
       <div id="adminPanels" class="fade-up"></div>
@@ -405,7 +400,7 @@
         <div id="modalBody"></div>
         <div class="admin-modal-foot">
           <button type="button" id="modalCancel" class="admin-btn admin-btn-secondary">Cancel</button>
-          <button type="submit" class="admin-btn">Save</button>
+          <button type="submit" class="admin-btn">Publish changes</button>
         </div>
       </form>
     </div>
@@ -413,6 +408,6 @@
 
   <div id="toastNotification" class="toast-notification"></div>
 
-  <script type="module" src="/admin.js?v=3.28.0"></script>
+  <script type="module" src="/admin.js?v=3.30.0"></script>
 </body>
 </html>

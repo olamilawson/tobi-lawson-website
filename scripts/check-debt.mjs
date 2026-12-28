@@ -104,6 +104,12 @@ try{
   expire();
   assert.equal(refresh().status,0);
   assert.equal(load().feeds.stock.failures,3);
+  function cooldown(){const f=load().feeds.stock;return (Date.parse(f.retryAfter)-Date.parse(f.attempt))/3600000}
+  assert.equal(cooldown(),24);
+  const streak=load();streak.feeds.stock.failures=6;save(streak);
+  expire();
+  assert.equal(refresh().status,0);
+  assert.equal(cooldown(),48);
   expire();
   const recovered=refresh(true);
   assert.equal(recovered.status,0,recovered.stderr);

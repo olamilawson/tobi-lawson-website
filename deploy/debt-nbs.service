@@ -1,0 +1,19 @@
+[Unit]
+Description=Check NBS debt stock publications
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=tobi-debt
+Group=tobi-debt
+WorkingDirectory=/var/www/tobilawson.com
+Environment=DEBT_STATE=/var/lib/tobi-debt
+EnvironmentFile=/etc/tobi-debt.env
+StateDirectory=tobi-debt
+StateDirectoryMode=0700
+ExecStart=/usr/bin/env node scripts/debt-inbox.mjs nbs
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+TimeoutStartSec=12min

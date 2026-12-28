@@ -13,11 +13,13 @@ import {
 import {
   loadContent, publish, seedDoc, normalize,
   esc, slugify, isSupabaseConfigured
-} from "/content-store.js?v=3.28.0";
+} from "/content-store.js?v=3.30.0";
 import {
   subscribeToCloud, currentUser, signIn, signOut, changePassword
 } from "/supabase.js?v=3.28.0";
-import { proseEditorMarkup, bindProseEditors } from "/prose-editor.js?v=3.28.0";
+import { proseEditorMarkup, bindProseEditors } from "/prose-editor.js?v=3.30.0";
+
+import { mountStudio } from "/studio.js?v=3.30.0";
 
 const state = {
   doc: null,
@@ -41,6 +43,8 @@ function tabs() {
     group: g,
     collections: COLLECTIONS.filter((c) => c.tab === g.id)
   }));
+  list.unshift(list.splice(list.findIndex(t=>t.id==="writing"),1)[0],
+    {id:"audience",label:"Analytics"}, {id:"evidence",label:"Debt inbox"});
   list.push({ id: "access", label: "Access", group: null, collections: [] });
   list.push({ id: "cloud", label: "Cloud & Backup", group: null, collections: [] });
   return list;
@@ -188,7 +192,7 @@ function renderConsole() {
     .map((t) => `<button class="admin-tab-btn${t.id === state.activeTab ? " active" : ""}" data-tab="${esc(t.id)}">${esc(t.label)}</button>`)
     .join("");
 
-  $("adminPanels").innerHTML = tabList
+  $("adminPanels").innerHTML = tabList.filter(t=>t.id===state.activeTab)
     .map((t) => `<div class="admin-tab-content${t.id === state.activeTab ? " active" : ""}" data-panel="${esc(t.id)}">${renderPanel(t)}</div>`)
     .join("");
 
@@ -200,9 +204,12 @@ function renderConsole() {
   });
 
   bindPanels();
+  const studio = $("adminPanels").querySelector(".studio");
+  if(studio) mountStudio(studio,state.activeTab);
 }
 
 function renderPanel(tab) {
+  if(["audience","evidence"].includes(tab.id))return '<section class="studio"></section>';
   if (tab.id === "access") return renderAccessPanel();
   if (tab.id === "cloud") return renderCloudPanel();
 
@@ -218,7 +225,7 @@ function renderPanel(tab) {
     </div>`;
 
   const lists = tab.collections.map(renderCollectionCard).join("");
-  return form + lists;
+  return tab.id === "writing" ? lists + form : form + lists;
 }
 
 function renderCollectionCard(col) {
@@ -232,6 +239,7 @@ function renderCollectionCard(col) {
         </div>
         <button class="admin-btn" data-add="${esc(col.id)}" style="flex-shrink: 0;">+ Add ${esc(col.singular)}</button>
       </div>
+      ${col.id==="posts"?'<label class="essay-search"><input type="search" placeholder="Find an essay by title or summary" aria-label="Search essays"><output>'+items.length+' essays</output></label>':""}
       <div class="admin-list" style="display: grid; gap: 1rem; margin-top: 1.5rem;">
         ${items.length ? items.map((item, i) => renderCollectionRow(col, item, i, items.length)).join("")
                        : `<div class="meta" style="color: var(--text-muted); padding: 1.5rem 0;">Nothing here yet. Click “+ Add ${esc(col.singular)}”.</div>`}
@@ -316,6 +324,16 @@ function renderCloudPanel() {
 function bindPanels() {
   const root = $("adminPanels");
   bindFieldBehaviour(root);
+  const search=root.querySelector(".essay-search input");
+  if(search)search.oninput=()=>{
+    const rows=root.querySelectorAll(".admin-list>div");
+    let count=0;
+    for(const row of rows){
+      row.hidden=!row.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
+      if(!row.hidden)count++;
+    }
+    search.nextElementSibling.textContent=count+" essays";
+  };
 
   root.querySelectorAll("form[data-group]").forEach((form) => {
     form.addEventListener("submit", async (e) => {
@@ -397,9 +415,20 @@ function openItemModal(collectionId, index) {
   const col = COLLECTION(collectionId);
   const existing = index === null ? null : state.doc.collections[col.id][index];
   const item = existing ? { ...existing } : blankItem(col.fields);
+  const draftKey = collectionId==="posts" ? "essay-draft:"+state.user.id+":"+(existing?.id||"new") : null;
+  if(draftKey){
+    try{
+      const draft=JSON.parse(localStorage.getItem(draftKey));
+      if(draft && confirm("Restore the local draft from "+new Date(draft.time).toLocaleString()+"?")) Object.assign(item,draft.fields);
+    }catch{}
+  }
+  $("itemModal").classList.toggle("essay-mode",!!draftKey);
+  const wasDirty=state.dirty;
 
   state.modal = {
     collectionId,
+    draftKey,
+    wasDirty,
     index,
     draftSub: col.subCollection ? JSON.parse(JSON.stringify(existing?.[col.subCollection.id] || [])) : null
   };
@@ -412,13 +441,33 @@ function openItemModal(collectionId, index) {
   bindFieldBehaviour($("modalBody"));
   if (col.subCollection) bindSubEditor(col.subCollection);
 
+  const body=$("modalBody");
+  body.oninput=draftKey?()=>{
+    const note=body.querySelector("[data-draft]");
+    try{
+      localStorage.setItem(draftKey,JSON.stringify({time:Date.now(),fields:readFields(body)}));
+      note.textContent="Draft saved on this device";
+    }catch{note.textContent="Local save unavailable. Keep this tab open."}
+  }:null;
+  if(draftKey){
+    const groups=[...body.children];
+    const details=document.createElement("details");
+    details.innerHTML="<summary>Publication details</summary>";
+    details.append(...groups.slice(1,-1));
+    body.append(details);
+    body.insertAdjacentHTML("afterbegin",'<small data-draft>Local draft · Publish when ready</small>');
+  }
   $("itemModal").style.display = "flex";
+  $("itemModal").scrollTop=0;
   const first = $("modalBody").querySelector("input, textarea, select");
   if (first) first.focus();
 }
 
 function closeItemModal() {
   $("itemModal").style.display = "none";
+  if(state.modal?.draftKey)state.dirty=state.modal.wasDirty;
+  $("modalBody").oninput=null;
+  $("modalBody").replaceChildren();
   state.modal = null;
 }
 
@@ -541,8 +590,10 @@ async function submitItemModal(e) {
   if (existing) items[index] = item;
   else items.unshift(item);
 
+  const draftKey=state.modal.draftKey;
   closeItemModal();
-  await save(`${col.singular} saved.`);
+  const published=await save(`${col.singular} saved.`);
+  if(published && draftKey)try{localStorage.removeItem(draftKey)}catch{}
 }
 
 function uniqueId(items, base) {
@@ -566,6 +617,7 @@ async function save(successMessage) {
   // 42501 is Postgres refusing the write under row-level security.
   else if (result.error?.code === "42501") toast("Saved on this device, but this account isn't allowed to publish. Add it to site_admins.");
   else toast(`Saved on this device, but the cloud rejected it: ${result.error?.message || "check the site_content table exists"}`);
+  return result.success;
 }
 
 // ---------------------------------------------------------------------------
@@ -615,7 +667,7 @@ async function openConsole() {
   const pill = $("cloudStatusIndicator");
   if (pill) {
     pill.className = isSupabaseConfigured ? "cloud-status-pill meta" : "cloud-status-pill offline meta";
-    pill.textContent = isSupabaseConfigured ? "☁️ Cloud sync active" : "💾 This device only";
+    pill.textContent = isSupabaseConfigured ? "Cloud connected" : "💾 This device only";
   }
 
   renderConsole();
@@ -623,7 +675,7 @@ async function openConsole() {
   if (state.channel) return;
   state.channel = subscribeToCloud(async () => {
     // Don't yank content out from under an open modal or a half-typed form.
-    if (state.modal || state.dirty) return;
+    if (state.modal || state.dirty || state.activeTab==="evidence") return;
     state.doc = await loadContent() || state.doc;
     renderConsole();
     toast("Synced changes from another device.");
@@ -661,6 +713,8 @@ async function init() {
   $("logoutBtn").addEventListener("click", async () => {
     await signOut();
     state.user = null;
+    $("adminPanels").replaceChildren();
+    closeItemModal();
     $("adminConsole").style.display = "none";
     $("authOverlay").style.display = "flex";
   });
@@ -672,7 +726,13 @@ async function init() {
     if (e.target === $("itemModal")) closeItemModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && state.modal) closeItemModal();
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&state.modal?.draftKey){
+      e.preventDefault();$("modalBody").dispatchEvent(new Event("input"));return;
+    }
+    if(e.key==="Escape"&&!e.defaultPrevented&&document.querySelector(".focus-mode")&&!document.querySelector("dialog[open]")){
+      document.querySelector(".focus-mode [data-focus]").click();return;
+    }
+    if (e.key === "Escape" && state.modal && !document.querySelector("dialog[open]") && !e.defaultPrevented) closeItemModal();
   });
 
   window.addEventListener("beforeunload", (e) => {

@@ -14,7 +14,7 @@ systemctl list-timers debt.timer
 curl -fsS https://tobilawson.com/debt/live/monitor.json -o /dev/null
 ```
 
-The first run starts in the background. Partial collection returns success with a warning in the journal. A complete outage of all seven feeds, a failed archive write or a Supabase error returns nonzero. Look at the ledger and journal, then retry with systemctl start debt.service. The timer runs at 06:15, 12:15 and 18:15 Lagos time. Only due feeds are fetched. Failed sources become eligible after five hours. The CBN rate runs daily, reports weekly and IMF every 30 days. Ola flags sources after three consecutive failed collection attempts. A successful retrieval clears the alert. If the primary stock listing fails, the collector checks the alternate DMO public debt index. Blocked reports remain unpublished. Only the first matching document on each ordered listing is fetched. For the Budget Office this is the newest year folder. Check for intervening publications after outages. Raw responses live in the archive under their SHA-256 names. Monitor disk space. Stop the schedule with systemctl disable --now debt.timer.
+The first run starts in the background. Partial collection returns success with a warning in the journal. A complete outage of all seven feeds, a failed archive write or a Supabase error returns nonzero. Look at the ledger and journal, then retry with systemctl start debt.service. The timer runs at 06:15, 12:15 and 18:15 Lagos time. Only due feeds are fetched. Failed sources become eligible after five hours, then after 24 hours from the third failure and 48 hours from the seventh. A successful retrieval resets the delay. The CBN rate runs daily, reports weekly and IMF every 30 days. Ola flags sources after three consecutive failed collection attempts. A successful retrieval clears the alert. If the primary stock listing fails, the collector checks the alternate DMO public debt index. Blocked reports remain unpublished. Only the first matching document on each ordered listing is fetched. For the Budget Office this is the newest year folder. Check for intervening publications after outages. Raw responses live in the archive under their SHA-256 names. Monitor disk space. Stop the schedule with systemctl disable --now debt.timer.
 
 ## Review from the web terminal
 
@@ -45,3 +45,5 @@ Apply deploy/debt.sql once in the intended project. Configure DEBT_SUPABASE_URL 
 ## Checks
 
 Run node scripts/check-debt.mjs for offline checks. Use node scripts/debt-update.mjs refresh --force for a real collection run on a development machine. Its default private archive is ~/.tobi-debt. Do not run the development command as root on the VPS.
+
+For private evidence, the NBS source and analytics, see [Studio setup](studio.md).
