@@ -109,7 +109,7 @@ const RENDERERS = {
   /** Homepage ventures: only the projects switched on for the homepage. */
   homeProjects(mount, doc) {
     const items = doc.collections.projects.filter((p) => p.featured === "yes");
-    if (!items.length) return empty("No projects set to show on the homepage.");
+    if (!items.length) return "";
     return items.map((p, i) => ventureRow(p, i)).join("");
   },
 
@@ -138,29 +138,13 @@ const RENDERERS = {
     }).join("");
   },
 
-  /** Homepage: the newest essay as the lead, the next two beside it. */
   homePosts(mount, doc) {
-    const [lead, ...rest] = doc.collections.posts.slice(0, 3);
-    if (!lead) return empty("No articles published yet.");
-    const meta = (p) => `${esc(p.category)}${p.date ? ` / ${esc(p.date)}` : ""}`;
-    return `
-      <a class="essay-lead" href="${escUrl(lead.url)}">
-        <div class="meta">${meta(lead)}</div>
-        <h3>${esc(lead.title)}</h3>
-        <p class="essay-lead-dek">${esc(lead.summary)}</p>
-        <span class="grid-item-link">Read ${esc(lead.category || "Essay")} →</span>
-      </a>
-      ${rest.length ? `<div class="essay-list">${rest.map((p) => `
-        <a class="essay-item" href="${escUrl(p.url)}">
-          <div class="meta">${meta(p)}</div>
-          <h3>${esc(p.title)}</h3>
-        </a>`).join("")}
-      </div>` : ""}`;
+    return letterIndex(doc.collections.posts.slice(0, 3));
   },
 
   /** Full essay archive. */
   writingPosts(mount, doc) {
-    return postCards(doc.collections.posts);
+    return letterIndex(doc.collections.posts);
   },
 
   /**
@@ -251,19 +235,12 @@ function ventureRow(p, i, { status = false } = {}) {
     : `<div class="venture-row venture-row--pending ${anim}">${body}</div>`;
 }
 
-function postCards(posts) {
+function letterIndex(posts) {
   if (!posts.length) return empty("No articles published yet.");
-  return posts.map((p, i) => `
-    <article class="grid-item fade-up delay-${(i % 3) + 1}">
-      <a href="${escUrl(p.url)}">
-        <div class="grid-item-header">
-          <h3>${esc(p.title)}</h3>
-          <div class="meta">${esc(p.category)}${p.date ? ` / ${esc(p.date)}` : ""}</div>
-        </div>
-        <p class="grid-item-desc">${esc(p.summary)}</p>
-        <span class="grid-item-link">Read ${esc(p.category || "Essay")} →</span>
-      </a>
-    </article>`).join("");
+  return posts.map(p => `<article>
+    <a href="${escUrl(p.url)}"><h3>${esc(p.title)}</h3><span>${esc(p.date || p.category)}</span></a>
+    ${p.summary ? `<p>${esc(p.summary)}</p>` : ""}
+  </article>`).join("");
 }
 
 function lessonMedia(lesson) {
@@ -314,7 +291,10 @@ function applyFeaturedBook(doc) {
 
   document.querySelectorAll("[data-cms-book]").forEach((el) => {
     const key = el.getAttribute("data-cms-book");
-    if (key in book) el.textContent = book[key];
+    if (key in book) {
+      const value = String(book[key] ?? "");
+      el.textContent = key==="title" && value==="WHO MADE THIS?" ? "Who Made This?" : value;
+    }
   });
 
   document.querySelectorAll("[data-cms-book-attr]").forEach((el) => {
@@ -561,7 +541,7 @@ export function applyAll(doc, { prerender = false } = {}) {
   applyCurrently(doc.settings);
   applyArticleContents();
   const art = { "ants-pigeons-and-the-org-chart": "ants", "why-some-things-are-harder-than-others": "stairs", "product-rules": "products" };
-  for (const link of document.querySelectorAll('.essay-lead, #writing-catalog .grid-item > a, [data-cms-post] .article-header')) {
+  for (const link of document.querySelectorAll('[data-cms-post] .article-header')) {
     const slug = (link.getAttribute('href') || window.location.pathname).split('/').pop().replace(/\.html$/, '');
     if (art[slug] && !link.querySelector('.plate')) {
       const img = document.createElement('img');

@@ -1,0 +1,151 @@
+/* Shared reading column, independent of the Studio and debt explorer. */
+:root {
+  --leaf: min(100%, 710px);
+  --serif: Newsreader, "Iowan Old Style", Georgia, serif;
+  --sans: Inter, Arial, sans-serif;
+}
+body.site-public {
+  --font-text: var(--serif);
+  --font-display: var(--serif);
+  --font-sans: var(--sans);
+  font-family:var(--serif);
+  padding:0 clamp(22px,5vw,68px);
+  margin:auto;
+  max-width:none;
+}
+:root:not([data-theme]) body.site-public, :root[data-theme="light"] body.site-public {
+  --bg:#fcfbf7; --text:#212723; --text-muted:#686b63; --line:#dedfd6;
+  --accent:#ab4324; --wash:#f4f3ed; --card:#fff;
+  background:var(--bg); color:var(--text);color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme]) body.site-public {
+   --bg:#191b19; --text:#ecebe3; --text-muted:#b4b7ae; --line:#393d38; --accent:#ef9871; --wash:#232822; --card:#20231f;color-scheme:dark
+ }
+ .lagoon img{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen!important}
+}
+body.site-public :is(.folio-top,.folio-end){
+  width:var(--leaf);margin:0 auto;display:flex;align-items:center;justify-content:space-between;
+  border:0;gap:12px;flex-direction:row;flex-wrap:nowrap;
+  font:500 14px/1.45 var(--sans);letter-spacing:-.015em;text-transform:none;
+}
+body.site-public .folio-top{padding:clamp(30px,6vh,68px) 0 clamp(56px,9vh,98px)}
+.folio-top>a{font:500 24px/1 var(--serif);letter-spacing:-.04em;white-space:nowrap}
+.folio-top nav{display:flex;gap:clamp(14px,3vw,30px);color:var(--text-muted)}
+.folio-top nav a{padding:9px 0}
+.folio-top nav a[aria-current]{color:var(--text);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:7px}
+body.site-public .folio-end{position:relative;margin-top:80px;border-top:1px solid var(--line);padding:24px 0 46px;color:var(--text-muted)}
+.folio-end summary{list-style:none;cursor:pointer}
+.folio-end summary::-webkit-details-marker{display:none}
+.folio-end summary:after{content:" +"}
+.folio-end details[open] summary:after{content:" −"}
+.folio-end nav{position:absolute;bottom:calc(100% - 10px);right:0;display:grid;padding:16px 24px;background:var(--bg);border:1px solid var(--line);color:var(--text);z-index:5}
+.folio-end nav a{padding:7px 0}
+.site-public :is(.folio-top,.folio-end,#letters,.other-work) a,.line-heading button{transition:color .18s}
+.site-public :is(.folio-top,.folio-end,#letters,.other-work) a:hover,.line-heading button:hover,.folio-end summary:hover,.more-writing{color:var(--accent)}
+.site-public .fade-up{opacity:1;transform:none;animation:none}
+.site-public main#main{width:var(--leaf);margin:auto;padding:0}
+.site-public :is(.hero.page-hero,.article-header){margin:0 auto 44px;padding:0;border:0}
+.site-public main#main :is(.page-hero h1,.article-header h1),.site-public #main.ideas h1{font:400 clamp(34px,5vw,48px)/1.08 var(--serif);letter-spacing:-.04em;margin:0 0 18px;text-align:left}
+.site-public #main .page-hero .hero-subtitle,.site-public #main.ideas>p{font:400 22px/1.44 var(--serif);letter-spacing:-.012em;max-width:100%;color:var(--text-muted);margin:0;text-align:left}
+.site-public .article-header .plate{max-height:190px;width:auto;max-width:100%;margin:36px auto 0}
+.site-public #main .article-body p:first-of-type:first-letter{float:none;font:inherit;padding:0;margin:0}
+.site-public #main .section-header h2{font:500 26px/1.2 var(--serif);letter-spacing:-.02em}
+.site-public #main .section-header>.meta{display:none}
+.site-public #main .grid-3{grid-template-columns:1fr;gap:1rem}
+.site-public #main .grid-item{border:0;border-top:1px solid var(--line);padding:18px 0;background:none;box-shadow:none;transform:none}
+.site-public #main .grid-item h3{font:500 24px/1.2 var(--serif)}
+.site-public #main .project-group{margin:0 0 50px}
+.site-public #main .venture-row{grid-template-columns:minmax(140px,1fr) 2fr auto;gap:20px;padding:21px 0;transform:none;background:none}
+.site-public #main .venture-index,.site-public #main .venture-host{display:none}
+.site-public #main .venture-head h3{font:500 23px/1.2 var(--serif)}
+.site-public #main .venture-role,.site-public #main .meta{font:500 13px/1.5 var(--sans);letter-spacing:0;text-transform:none}
+.site-public #main .venture-desc{font:400 18px/1.45 var(--serif)}
+.letter-portrait{float:right;margin:0 0 22px 32px;filter:grayscale(1);object-fit:cover}
+.about-portrait-wrapper:not([hidden])~.letter-portrait{display:none}
+.site-public #main .about-portrait-wrapper{max-width:240px;margin:0 0 30px}
+.site-public .skip-link:not(:focus){position:absolute;left:-10000px}
+.letter h1{font:400 clamp(26px,3.6vw,34px)/1.28 var(--serif);letter-spacing:-.028em;text-wrap:pretty;max-width:34em}
+.letter [data-currently]:not([hidden]){display:inline-block;margin-top:18px;font-size:18px;color:var(--text-muted)}
+.lagoon{position:relative;margin:22px 0 54px}
+.lagoon img{width:100%;mix-blend-mode:multiply}
+.lagoon figcaption{position:absolute;bottom:0;right:5%;opacity:0;transition:opacity .3s;font:500 12px var(--sans);color:var(--text-muted);background:var(--bg);padding:3px 6px}
+.lagoon:hover figcaption{opacity:1}
+.line-heading,.other-work h2{margin-bottom:15px}
+.line-heading{display:flex;align-items:baseline;justify-content:space-between}
+.line-heading :is(button,h2),.other-work h2,.more-writing,#letters article a>span,.other-work>a>span:last-child{
+  font:500 13px/1.45 var(--sans);letter-spacing:0;color:var(--text-muted)
+}
+.line-heading h2,.other-work h2{font-weight:600;color:var(--accent)}
+.line-heading button{padding:8px 0;margin:-8px 0}
+#letters article,.other-work>a{border-top:1px solid var(--line)}
+#letters article a,.other-work>a,#letters>a{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:18px 0 15px}
+#letters article h3,.other-work>a,#letters>a{font:400 clamp(21px,2.7vw,25px)/1.2 var(--serif);letter-spacing:-.022em;text-wrap:pretty}
+#letters article a>span,.other-work>a>span:last-child{flex:none;font-variant-numeric:tabular-nums}
+#letters p{font:400 19px/1.5 var(--serif);color:var(--text-muted);max-width:56ch;margin:-4px 0 24px}
+#letters.brief p{display:none}
+.more-writing{display:inline-block;margin:8px 0;color:var(--accent)}
+.more-writing:hover{text-decoration:underline;text-underline-offset:4px}
+.other-work,.feel-home .newsletter{margin-top:62px}
+.feel-home .newsletter:not([hidden]){border-top:1px solid var(--line);padding-top:26px}
+.feel-home .newsletter-row{display:flex;gap:14px;flex-wrap:wrap}
+.feel-home .newsletter :is(input,button,label){font:14px var(--sans);padding:10px 0}
+.feel-home .newsletter input{background:none;border:0;border-bottom:1px solid var(--line)}
+.feel-home .newsletter button{color:var(--accent)}
+@media(max-width:620px){
+ body.site-public .folio-top{font-size:12px;padding:28px 0 50px}
+ .folio-top>a{font-size:21px}
+ .folio-top nav{gap:12px}
+ .lagoon{margin:20px -14px 46px}
+ #letters article a>span,.other-work>a>span:last-child{font-size:12px}
+ .site-public #main .venture-row{display:grid;grid-template-columns:1fr auto;gap:9px}
+ .site-public #main .venture-head{grid-area:1/1}
+ .site-public #main .venture-body{grid-area:2/1/auto/-1}
+ .site-public #main .venture-arrow{grid-area:1/2}
+ .letter-portrait{width:95px;margin-left:16px}
+}
+@media print{body.site-public :is(.folio-top,.folio-end),.line-heading button{display:none}}
+
+
+/* Quiet project and publication indexes */
+.site-public #main .fiscal-link,.site-public #main .fiscal-link:hover{
+ padding:20px 0;margin:0 0 46px;background:none;color:var(--text);border-block:1px solid var(--line)
+}
+.site-public #main .fiscal-link strong{font:400 25px/1.25 var(--serif);margin:0 0 6px}
+.site-public #main .fiscal-link:hover strong{color:var(--accent)}
+.site-public #main .fiscal-link p{max-width:none;font:400 18px/1.4 var(--serif);color:var(--text-muted)}
+.site-public #main .fiscal-link span,.site-public #main .venture-row:before{display:none}
+.site-public #main .venture-row{margin-inline:0;width:100%;grid-template-areas:none}
+.site-public #main .section-header{margin:0 0 18px;border:none;padding:0}
+.site-public #main .article-header h1{margin-top:14px}
+.site-public #main .page-hero{margin-bottom:42px!important}
+.site-public #main #courseTitle{font:400 clamp(34px,5vw,48px)/1.1 var(--serif)!important;letter-spacing:-.035em}
+.site-public #main #courseSubtitle{font:400 22px/1.44 var(--serif)!important}
+.site-public #main .book-title{font:400 clamp(32px,4vw,44px)/1.1 var(--serif);text-transform:none;letter-spacing:-.035em}
+.site-public #main .book-cover-container{background:none;min-height:0;padding:10px 0}
+.site-public #main .book-object{max-width:166px}
+.site-public #main .book-hero-showcase{gap:32px}
+.site-public #main .book-status-tag{font-size:12px;letter-spacing:0;text-transform:none}
+.ventures{border-top:1px solid var(--line)}
+.ventures summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:15px 0;font-size:23px}
+.ventures summary:after{content:"+";color:var(--text-muted)}
+.ventures[open] summary:after{content:"−"}
+.ventures .venture-row{display:grid;align-items:start;border-top:1px solid var(--line)}
+.ventures .venture-role{color:var(--text-muted)}
+.ventures a:hover,.ventures summary:hover{color:var(--accent)}
+@media(min-width:621px){
+ .site-public #main .venture-row>*{grid-area:auto}
+ .site-public #main .book-hero-showcase{grid-template-columns:190px minmax(0,1fr)}
+}
+@media(max-width:620px){.site-public #main .book-object{max-width:120px}}
+@media(max-width:355px){.folio-top nav{gap:9px}.folio-top>a{font-size:19px}body.site-public{padding-inline:16px}}
+
+.feel-home .newsletter h3{font:400 24px/1.35 var(--serif);letter-spacing:-.02em;margin-bottom:12px}
+.feel-home .newsletter-row{align-items:center;max-width:430px;flex-wrap:nowrap}
+.feel-home .newsletter input{min-width:0;flex:1}
+.feel-home .newsletter button{flex:none;max-width:50%;text-align:right}
+.folio-end details[open]{z-index:6}
+@media (prefers-reduced-motion:no-preference) {
+  #letters:not(.brief) p,.folio-end details[open] nav,.ventures[open]>div{animation:unfold .22s ease-out}
+  @keyframes unfold{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+}

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.argv[2]) || 8899;
 // Optional rendered HTML preview; styles and assets still come from the workspace.
+const studio = process.argv.includes("--studio");
 const renderedRoot = process.argv.includes('--rendered') ? path.join(root, '.render-preview') : null;
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
@@ -34,11 +35,19 @@ http.createServer((req, res) => {
     res.writeHead(301, { Location: "/projects/" });
     return res.end();
   }
-  const file = resolve(urlPath);
+  if (studio && /^\/admin(?:\/.*|\.html)?$/.test(urlPath)) {
+    res.writeHead(302, {Location:"/"});
+    return res.end();
+  }
+  if (studio && !/^\/(?:assets\/[^.].*|favicon\.(?:png|ico|svg)|debt\/live\/monitor\.json|(?:admin|prose-editor|studio|studio-data|supabase|content-store|content-schema)\.js|(?:base|style|studio)\.css)?$/.test(urlPath)) {
+    res.writeHead(404);
+    return res.end("Not found");
+  }
+  const file = resolve(studio && urlPath === "/" ? "/admin/index.html" : urlPath);
   if (!file) {
     res.writeHead(404, { "Content-Type": "text/plain" });
     return res.end("Not found");
   }
   res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
   fs.createReadStream(file).pipe(res);
-}).listen(port, () => console.log(`Serving ${root} at http://localhost:${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`Serving ${root} at http://127.0.0.1:${port}`));

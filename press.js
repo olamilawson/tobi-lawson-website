@@ -69,7 +69,7 @@ if ($('#poses')) {
 if ($('#topics')) {
   const toggle = $('#view-map');
   const topics = [...$('#topics').children];
-  let map = true;
+  let map = false;
   function draw(){
     const current = topics.find(a=>a.hash===location.hash) || topics[0];
     $('#topics').classList.toggle('orbit',map);
@@ -190,3 +190,29 @@ function enhance(){
 }
 document.addEventListener('journal-ready',enhance);
 enhance();
+
+const summaries = $('[data-summaries]');
+if (summaries) {
+  const list = $('#letters');
+  function showSummaries(on) {
+    list.classList.toggle('brief', !on);
+    summaries.setAttribute('aria-pressed',String(on));
+    summaries.textContent = on ? 'Hide summaries' : 'Show summaries';
+  }
+  showSummaries(summaries.getAttribute('aria-pressed')==='true');
+  summaries.hidden=false;
+  summaries.onclick=()=>showSummaries(list.classList.contains('brief'));
+}
+
+const linksMenu = $('.folio-end details');
+if (linksMenu) {
+  document.addEventListener('click',event=>{
+    if(!linksMenu.contains(event.target))linksMenu.open=false;
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && linksMenu.open) {
+      linksMenu.open=false;
+      linksMenu.querySelector('summary').focus();
+    }
+  });
+}

@@ -19,7 +19,7 @@ import {
 } from "/supabase.js?v=3.28.0";
 import { proseEditorMarkup, bindProseEditors } from "/prose-editor.js?v=3.30.0";
 
-import { mountStudio } from "/studio.js?v=3.30.0";
+import { mountStudio } from "/studio.js?v=4.0";
 
 const state = {
   doc: null,
@@ -188,9 +188,18 @@ function renderConsole() {
   const tabList = tabs();
   if (!state.activeTab) state.activeTab = tabList[0].id;
 
-  $("adminTabs").innerHTML = tabList
+  $("adminTabs").innerHTML = tabList.slice(0,3)
     .map((t) => `<button class="admin-tab-btn${t.id === state.activeTab ? " active" : ""}" data-tab="${esc(t.id)}">${esc(t.label)}</button>`)
     .join("");
+
+  const menu=document.createElement("select");
+  menu.setAttribute("aria-label","Site settings");
+  menu.add(new Option("Site settings", "", false, false));
+  menu.options[0].disabled=true;
+  for(const tab of tabList.slice(3)) menu.add(new Option(tab.label,tab.id,false,tab.id===state.activeTab));
+  if(tabList.slice(0,3).some(t=>t.id===state.activeTab))menu.selectedIndex=0;
+  menu.onchange=()=>{state.activeTab=menu.value;renderConsole()};
+  $("adminTabs").append(menu);
 
   $("adminPanels").innerHTML = tabList.filter(t=>t.id===state.activeTab)
     .map((t) => `<div class="admin-tab-content${t.id === state.activeTab ? " active" : ""}" data-panel="${esc(t.id)}">${renderPanel(t)}</div>`)
@@ -214,18 +223,33 @@ function renderPanel(tab) {
   if (tab.id === "cloud") return renderCloudPanel();
 
   const g = tab.group;
+  // Keep legacy fields in the stored document for backwards compatibility.
+  const visible={
+    home:["homeHeroSubtitle","homeCurrentlyLabel","homeWritingMore","homeProjectsMore","homeHeroImage","homeHeroImageAlt"],
+    brand:["siteTitle","contactEmail","navWriting","navProjects","navAbout"],
+    footer:g.fields.filter(f=>f.key.startsWith("footerLink")).map(f=>f.key),
+    writing:g.fields.filter(f=>!f.key.startsWith("writingCatalog")).map(f=>f.key)
+  };
+  const fields=g.fields.filter(f=>!visible[g.id]||visible[g.id].includes(f.key)).map(f=>({
+    ...f,...({
+      homeHeroSubtitle:{label:"Introduction"},
+      homeHeroImage:{label:"About portrait",help:"Shown when no separate About photo is set."},
+      homeHeroImageAlt:{label:"Portrait description"}
+    }[f.key]||{})
+  }));
+  const descriptions={home:"Your introduction and fallback portrait. Edit the current note in Projects.",brand:"The site name, contact address and primary links.",writing:"Archive, article and newsletter settings.",footer:"Links in the More menu."};
   const form = `
     <div class="admin-card" style="max-width: 100%;">
       <h2>${esc(g.heading)}</h2>
-      <p>${esc(g.blurb)}</p>
+      <p>${esc(descriptions[g.id]||g.blurb)}</p>
       <form data-group="${esc(g.id)}">
-        ${g.fields.map((f) => fieldControl(f, state.doc.settings[f.key], `set_${g.id}`)).join("")}
+        ${fields.map((f) => fieldControl(f, state.doc.settings[f.key], `set_${g.id}`)).join("")}
         <button type="submit" class="admin-btn" style="margin-top: 1rem;">Save ${esc(g.label)}</button>
       </form>
     </div>`;
 
   const lists = tab.collections.map(renderCollectionCard).join("");
-  return tab.id === "writing" ? lists + form : form + lists;
+  return tab.id === "writing" ? lists + '<details class="archive-options"><summary>Archive and newsletter settings</summary>' + form + "</details>" : form + lists;
 }
 
 function renderCollectionCard(col) {
@@ -258,11 +282,13 @@ function renderCollectionRow(col, item, index, total) {
         ${sub ? `<div class="meta" style="margin-top: 0.5rem; color: var(--text-muted);">${sub.length} ${esc(col.subCollection.label.toLowerCase())}</div>` : ""}
         ${index === 0 && col.id === "books" ? `<div class="meta" style="margin-top: 0.5rem; color: var(--accent);">Featured on the books page</div>` : ""}
       </div>
-      <div style="display: flex; gap: 0.5rem; flex-shrink: 0; align-items: center;">
+      <div class="row-actions">
+        <button class="admin-btn admin-btn-secondary" data-edit="${esc(col.id)}" data-index="${index}">Edit</button>
+        <details><summary aria-label="More actions for ${esc(item[col.titleField])}">•••</summary><div>
         <button class="admin-btn admin-btn-secondary" data-move="${esc(col.id)}" data-index="${index}" data-dir="-1" ${index === 0 ? "disabled" : ""} title="Move up">↑</button>
         <button class="admin-btn admin-btn-secondary" data-move="${esc(col.id)}" data-index="${index}" data-dir="1" ${index === total - 1 ? "disabled" : ""} title="Move down">↓</button>
-        <button class="admin-btn admin-btn-secondary" data-edit="${esc(col.id)}" data-index="${index}">Edit</button>
         <button class="admin-btn admin-btn-danger" data-delete="${esc(col.id)}" data-index="${index}">Delete</button>
+        </div></details>
       </div>
     </div>`;
 }
@@ -324,6 +350,12 @@ function renderCloudPanel() {
 function bindPanels() {
   const root = $("adminPanels");
   bindFieldBehaviour(root);
+  root.querySelectorAll(".row-actions details").forEach(menu=>{
+    menu.addEventListener("toggle",()=>{
+      if(menu.open)root.querySelectorAll(".row-actions details[open]").forEach(d=>{if(d!==menu)d.open=false});
+    });
+    menu.onkeydown=e=>{if(e.key==="Escape"){menu.open=false;menu.querySelector("summary").focus()}};
+  });
   const search=root.querySelector(".essay-search input");
   if(search)search.oninput=()=>{
     const rows=root.querySelectorAll(".admin-list>div");

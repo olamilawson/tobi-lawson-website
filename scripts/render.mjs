@@ -189,7 +189,7 @@ function llms(doc) {
     line("Essays as RSS", "/feed.xml", ""),
     line("Every public page", "/sitemap.xml", ""),
     "", "## Private", "",
-    "/desk/ and /admin are private working pages for Tobi. There is nothing public to read there; /ola/ describes the agent.",
+    "/desk/ and studio.tobilawson.com are private workspaces. There is nothing public to read there; /ola/ describes the agent.",
     ""
   );
   return out.join("\n");
