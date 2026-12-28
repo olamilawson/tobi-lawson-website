@@ -16,6 +16,20 @@ watch_file(){
   trap 'if [[ -f $backup/original ]]; then cp -p "$backup/original" "$target"; else rm -f "$config"; fi; nginx -t && systemctl reload nginx; echo "Reverted configuration change."' ERR
 }
 reload(){ nginx -t && systemctl reload nginx; }
+# A successful reload can return while the old workers still serve requests.
+check_redirect(){
+  local url="https://tobilawson.com/$1" result attempt
+  for attempt in {1..6}; do
+    if result=$(curl -q -sS --max-time 5 -o /dev/null -w '%{http_code} %{redirect_url}' "$url") &&
+       [[ $result == "302 https://$domain/" ]]; then
+      echo "$url -> $result"
+      return 0
+    fi
+    echo "$url expected 302 https://$domain/ but got ${result:-no response} (attempt $attempt/6)" >&2
+    if (( attempt < 6 )); then sleep 1; fi
+  done
+  return 1
+}
 check_studio(){
   curl -fsS "https://$domain/" | grep -F 'src="/admin.js?v=4.0"' >/dev/null || return 1
   for path in admin.js studio.js studio-data.js prose-editor.js content-store.js content-schema.js supabase.js studio.css debt/live/monitor.json; do
@@ -81,7 +95,7 @@ PY
   curl -fsS https://tobilawson.com/ -o /dev/null
   if [[ $1 == activate ]]; then
     for path in admin admin/ admin.html admin/index.html; do
-      test "$(curl -sS -o /dev/null -w '%{redirect_url}' "https://tobilawson.com/$path")" = "https://$domain/"
+      check_redirect "$path"
     done
   fi
   trap - ERR
