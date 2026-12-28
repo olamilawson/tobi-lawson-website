@@ -67,16 +67,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/base.css?v=3.28.0" />
-  <link rel="stylesheet" href="/style.css?v=3.28.0" />
-  <link rel="stylesheet" href="/atmosphere.css?v=3.28.0" />
-  <link rel="stylesheet" href="/press.css?v=3.28.0" />
+  <link rel="stylesheet" href="/base.css?v=3.29.0" />
+  <link rel="stylesheet" href="/style.css?v=3.29.0" />
+  <link rel="stylesheet" href="/atmosphere.css?v=3.29.0" />
+  <link rel="stylesheet" href="/press.css?v=3.29.0" />
 </head>
 <body class="journal-home site-public feel-home" id="page-top">
 <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="header-nav journal-nav">
-    <a href="/" class="meta-brand" aria-label="Tobi Lawson home">TL<span class="brand-dot">.</span></a>
+    <a href="/" class="meta-brand" data-cms="siteTitle">Tobi Lawson</a>
     <span class="journal-location meta">Lagos, Nigeria · <time data-clock></time></span>
     <nav class="meta-links meta" aria-label="Primary Navigation">
       <a href="/ideas/">Ideas</a>
@@ -85,20 +85,19 @@
   </header>
   <main id="main">
     <section class="journal-intro" aria-labelledby="journal-name">
-      <div class="journal-masthead"><h1 id="journal-name" data-cms="siteTitle">Tobi Lawson</h1><p class="meta journal-disciplines">Technology. <br>Capital. <br>Policy.</p></div>
       <div class="journal-opening">
         <figure class="journal-portrait"><img id="homeHeroImg" src="/assets/tobi-portrait.jpg" alt="Tobi Lawson in Lagos" width="800" height="1000" fetchpriority="high" data-cms-attr="src:homeHeroImage;alt:homeHeroImageAlt"><figcaption class="meta" data-cms="homeHeroCaptionNote">Lagos</figcaption></figure>
-        <div class="journal-introduction"><p class="journal-lead" data-cms="homeHeroSubtitle">I build the software African businesses run on, and write about capital, cities and how economies grow.</p><div class="journal-actions"><a href="#writing">Read the essays <span aria-hidden="true">↓</span></a><a href="/about/">A little about me <span aria-hidden="true">↗</span></a></div></div>
-        <aside class="journal-index" aria-label="Explore more"><span class="meta">Elsewhere on the desk</span><a href="/debt/">Nigeria Debt Explorer <span>↗</span></a><a href="/books/">A book in progress <span aria-hidden="true">↗</span></a><a href="/course/">The course <span aria-hidden="true">↗</span></a><a href="https://www.1914reader.com/" target="_blank" rel="noopener noreferrer">1914 Reader <span aria-hidden="true">↗</span></a></aside>
+        <div class="journal-introduction"><h1 id="journal-name" class="journal-lead" data-cms="homeHeroSubtitle">I build the software African businesses run on, and write about capital, cities and how economies grow.</h1><div class="journal-actions"><a href="#writing">Read the essays <span aria-hidden="true">↓</span></a><a href="/about/">About me <span aria-hidden="true">↗</span></a></div></div>
+        <aside class="journal-index" aria-label="Explore more"><span class="meta">Elsewhere</span><a href="/debt/">Nigeria Debt Explorer <span>↗</span></a><a href="/books/">Who Made This? <span aria-hidden="true">↗</span></a><a href="/course/">AI course <span aria-hidden="true">↗</span></a><a href="https://www.1914reader.com/" target="_blank" rel="noopener noreferrer">1914 Reader <span aria-hidden="true">↗</span></a></aside>
       </div>
       <a class="hero-currently" href="/projects/" data-currently hidden><span class="meta" data-cms="homeCurrentlyLabel">Currently</span><span data-cms="currentlyNote"></span></a>
     </section>
 
-    <!-- Section 01: Writing. The newest essay leads; two more sit beside it. -->
+    <!-- Section 01: Writing. The newest essay leads; two more follow it. -->
     <section id="writing" class="journal-writing">
       <div class="section-header">
         <h2 data-cms="journalWritingHeading">From the notebook</h2>
-        <span class="meta">Essays &amp; ideas</span>
+        <a class="archive-link" href="/writing/"><span data-cms="homeWritingMore">All writing →</span></a>
       </div>
 
       <div class="writing-feature" data-cms-list="homePosts">
@@ -110,7 +109,6 @@
         </a>
       </div>
 
-      <a class="section-more meta" href="/writing/" data-cms="homeWritingMore">All writing →</a>
     </section>
 
     <section class="journal-book" aria-labelledby="journal-book-title">

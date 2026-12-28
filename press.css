@@ -102,3 +102,65 @@
  .feel-books #objects>h2,.feel-books #objects>p { grid-column:1/-1 }
  .feel-books #object-story { padding-left:1.2rem }
 }
+
+/* A compact nameplate and a contents list for the first page. */
+.journal-home .journal-nav .meta-brand::before { width:1.32em; height:1.32em; margin-right:.55em }
+.journal-home .journal-nav .meta-links a { font:500 14px var(--font-sans); letter-spacing:0; text-transform:none }
+.journal-home .journal-nav .journal-location { font-weight:500; letter-spacing:.06em; font-variant-numeric:tabular-nums }
+.journal-home .journal-nav,.journal-home .section-header { border-color:var(--line) }
+.journal-home .journal-portrait figcaption { font:italic 16px var(--font-text); text-transform:none; letter-spacing:0 }
+.journal-home .journal-index { border:0; padding-left:0; counter-reset:entry }
+.journal-home .journal-index a { counter-increment:entry; align-items:baseline; font-size:18px }
+.journal-home .journal-index a::before { content:counter(entry,lower-roman) "." / ""; width:1.4em; flex:none; color:var(--text-muted); font:italic 16px var(--font-text) }
+.journal-index a span { margin-left:auto; color:var(--text-muted); font:12px var(--font-sans) }
+.journal-home .archive-link { color:var(--text-muted); text-decoration:none; font:500 13px var(--font-sans) }
+.journal-home .archive-link:hover { text-decoration:underline; text-underline-offset:4px }
+.journal-home .writing-feature { display:block }
+.journal-home .essay-lead:has(.plate) { display:grid; grid-template-columns:1fr 1fr; column-gap:6%; align-content:center; grid-template-rows:1fr auto auto 1fr }
+.journal-home .essay-lead .plate { grid-column:2; grid-row:1/5; margin:0; aspect-ratio:3/2; align-self:center }
+.journal-home .essay-lead .meta { align-self:end; color:var(--text-muted) }
+.journal-home .essay-lead h3 { font-size:clamp(34px,3.6vw,50px); text-wrap:balance }
+.journal-home .essay-lead .grid-item-link { align-self:start; justify-self:start }
+.journal-home .essay-list { display:grid; grid-template-columns:1fr 1fr; gap:6%; padding:0; margin-top:32px; border:0; border-top:1px solid var(--line) }
+.journal-home .essay-item { padding:28px 0; border:0 }
+@media(max-width:1000px){
+ .journal-home .journal-index { justify-content:space-between; border-top:1px solid var(--line) }
+ .journal-home .journal-index>.meta { display:none }
+ .journal-home .journal-index a { font-size:16px; gap:5px }
+ .journal-home .journal-index a::before { width:auto; margin-right:3px }
+}
+@media(min-width:651px) and (max-width:920px){
+ .journal-home .journal-nav .journal-location { display:none }
+ .journal-home .journal-nav .meta-links { gap:20px }
+ .journal-home .journal-nav { padding:16px 0 }
+}
+@media(min-width:651px) and (max-width:746px){
+ .journal-home .journal-index { display:grid; grid-template-columns:1fr 1fr; gap:0 40px }
+}
+@media(max-width:800px){
+ .journal-home .essay-lead:has(.plate) { display:flex; flex-direction:column; align-items:start }
+ .journal-home .essay-lead .plate { aspect-ratio:2/1; margin:6px 0 22px; order:1 }
+ .journal-home .essay-lead .meta { align-self:start }
+ .journal-home .essay-lead :is(.essay-lead-dek,.grid-item-link) { order:2 }
+}
+@media(max-width:650px){
+ .journal-home .journal-nav .meta-brand { font-size:19px }
+ .journal-home .journal-nav .meta-links a { font-size:13px }
+ .journal-home .journal-nav .journal-location { font-size:10px; letter-spacing:0; text-transform:none }
+ .journal-home .journal-index { grid-template-columns:1.25fr 1fr; gap:0 16px }
+ .journal-home .journal-index a { font-size:15px; align-items:center }
+ .journal-home .journal-index a::before { display:none }
+ .journal-home .essay-list { display:block }
+ .journal-home .essay-item { display:block; padding:22px 0; border-bottom:1px solid var(--line) }
+ .journal-home .section-header h2 { font-size:23px }
+ .journal-home .archive-link { font-size:12px; white-space:nowrap }
+ .journal-home .journal-writing .section-header { flex-direction:row; align-items:baseline; margin-bottom:20px }
+ .journal-home .essay-lead h3 { margin-top:12px }
+}
+@media(max-width:355px){
+ .journal-home .journal-nav .journal-location { letter-spacing:-.02em }
+ .journal-home .journal-nav .meta-brand { font-size:17px }
+ .journal-home .journal-index { gap:0 12px }
+ .journal-home .journal-index a { font-size:14px }
+ .journal-home .journal-writing .section-header h2 { font-size:20px }
+}

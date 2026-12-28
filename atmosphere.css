@@ -27,13 +27,7 @@
 .site-public .newsletter-input { border-color: var(--line); background: var(--card); color: var(--text); border-radius: 3px; }
 .site-public .newsletter-button { transition: transform .25s var(--ease-touch), background .25s; }
 .site-public .newsletter-button:active { transform: scale(.97); }
-/* The accepted home composition stays intact. Its objects gain a little weight. */
-.feel-home .journal-masthead h1 { letter-spacing: -.07em; }
-.feel-home .journal-masthead h1::after { content: '.'; color: var(--accent); }
-.feel-home .journal-portrait { transform: rotate(-2deg); transition: transform .6s var(--ease-touch); }
-.feel-home .journal-portrait img { border: 7px solid var(--paper-white); box-shadow: 0 3px 7px #312a1918, 0 14px 20px #312a1910; filter: saturate(.8); }
-.feel-home .journal-portrait figcaption { padding-left: 7px; }
-.feel-home .journal-portrait:hover { transform: rotate(0); }
+/* Homepage links and book artwork. */
 .feel-home .journal-actions a, .feel-home .journal-text-link { transition: color .25s, border-color .25s; }
 .feel-home .journal-actions span, .feel-home .journal-text-link span { display: inline-block; transition: transform .35s var(--ease-touch); }
 .feel-home .journal-actions a:hover span, .feel-home .journal-text-link:hover span { transform: translate(3px,-2px); }
@@ -119,8 +113,6 @@
   .feel-course .grid-2 { gap: 35px !important; }
 }
 @media (max-width: 700px) {
-  .feel-home .journal-masthead h1 { font-size: clamp(45px,12.5vw,84px); }
-  .feel-home .journal-portrait img { border-width: 4px; }
   .feel-books .book-hero-showcase { grid-template-columns: 1fr; gap: 40px; }
   .feel-books .book-cover-container { padding: 50px 70px; max-width: 420px; width: 100%; margin: auto; }
   .feel-books .book-title { font-size: 52px; }
@@ -139,7 +131,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .site-public *, .site-public *::before, .site-public *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .feel-home .journal-portrait:hover { transform: rotate(-2deg); }
   .feel-home .journal-book-art:hover img, .feel-home .journal-book-art:focus-visible img { transform: rotate(-7deg) rotateY(-12deg); }
   .feel-books .book-cover-container:hover .book-cover-frame { transform: rotate(-6deg) rotateY(-16deg); }
 }
