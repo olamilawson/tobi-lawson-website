@@ -9,11 +9,11 @@
 
 import {
   GROUPS, COLLECTIONS, blankItem
-} from "/content-schema.js?v=3.28.0";
+} from "/content-schema.js?v=4.1";
 import {
   loadContent, publish, seedDoc, normalize,
   esc, slugify, isSupabaseConfigured
-} from "/content-store.js?v=3.30.0";
+} from "/content-store.js?v=4.1";
 import {
   subscribeToCloud, currentUser, signIn, signOut, changePassword
 } from "/supabase.js?v=3.28.0";
@@ -76,6 +76,15 @@ function fieldControl(field, value, idPrefix) {
       </select>`;
       break;
 
+    case "cover":
+      control = `
+        <input type="hidden" data-field="homeCover" value="${esc(v)}">
+        <input type="file" hidden data-cover-file accept="image/jpeg,image/png,image/webp">
+        <img data-cover-preview alt="Homepage cover preview" style="max-width:100%;max-height:190px;margin:0 auto 16px" ${v ? `src="${esc(v)}"` : "hidden"}>
+        <button type="button" id="${id}" class="admin-btn admin-btn-secondary" data-cover-select>${v ? "Change cover" : "Add cover"}</button>
+        <button type="button" class="admin-btn admin-btn-secondary" data-cover-remove ${v ? "" : "hidden"}>Remove cover</button>`;
+      break;
+
     case "image":
       control = `
         <div style="display: flex; gap: 0.75rem; align-items: center;">
@@ -125,7 +134,57 @@ function readFields(container) {
 }
 
 /** Wire image pickers and conditional visibility inside a container. */
+function bindHomepageCover(input) {
+  const form = input.form;
+  const value = form.querySelector('[data-field="homeCover"]');
+  const alt = form.querySelector('[data-field="homeCoverAlt"]');
+  const preview = form.querySelector("[data-cover-preview]");
+  const select = form.querySelector("[data-cover-select]");
+  const remove = form.querySelector("[data-cover-remove]");
+  const save = form.querySelector('[type="submit"]');
+  function update(src) {
+    value.value = src;
+    alt.value = "";
+    for (const field of [value, alt]) field.dispatchEvent(new Event("input", { bubbles: true }));
+    value.dispatchEvent(new Event("change"));
+    preview.hidden = remove.hidden = !src;
+    if (src) preview.src = src;
+    else preview.removeAttribute("src");
+    select.textContent = src ? "Change cover" : "Add cover";
+    toast(src ? "Cover ready. Save Homepage to publish." : "Cover cleared. Save Homepage to remove it.");
+  }
+  select.onclick = () => input.click();
+  remove.onclick = () => { update(""); select.focus(); };
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    input.value = "";
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 1.5 * 1024 * 1024) {
+      toast("Choose a JPG, PNG or WebP up to 1.5 MB.");
+      return;
+    }
+    select.disabled = remove.disabled = save.disabled = true;
+    try {
+      const src = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      if (input.isConnected) update(src);
+    } catch {
+      toast("Couldn’t open that image. Your cover is unchanged.");
+    } finally {
+      select.disabled = remove.disabled = save.disabled = false;
+    }
+  };
+}
+
 function bindFieldBehaviour(container) {
+  container.querySelectorAll("[data-cover-file]").forEach(bindHomepageCover);
   container.querySelectorAll("[data-upload-for]").forEach((input) => {
     input.addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -225,7 +284,7 @@ function renderPanel(tab) {
   const g = tab.group;
   // Keep legacy fields in the stored document for backwards compatibility.
   const visible={
-    home:["homeHeroSubtitle","homeCurrentlyLabel","homeWritingMore","homeProjectsMore","homeHeroImage","homeHeroImageAlt"],
+    home:["homeHeroSubtitle","homeCover","homeCoverAlt","homeCurrentlyLabel","homeWritingMore","homeProjectsMore","homeHeroImage","homeHeroImageAlt"],
     brand:["siteTitle","contactEmail","navWriting","navProjects","navAbout"],
     footer:g.fields.filter(f=>f.key.startsWith("footerLink")).map(f=>f.key),
     writing:g.fields.filter(f=>!f.key.startsWith("writingCatalog")).map(f=>f.key)
@@ -237,7 +296,7 @@ function renderPanel(tab) {
       homeHeroImageAlt:{label:"Portrait description"}
     }[f.key]||{})
   }));
-  const descriptions={home:"Your introduction and fallback portrait. Edit the current note in Projects.",brand:"The site name, contact address and primary links.",writing:"Archive, article and newsletter settings.",footer:"Links in the More menu."};
+  const descriptions={home:"Leave the cover empty for a text-only introduction. Edit the current note in Projects.",brand:"The site name, contact address and primary links.",writing:"Archive, article and newsletter settings.",footer:"Links in the More menu."};
   const form = `
     <div class="admin-card" style="max-width: 100%;">
       <h2>${esc(g.heading)}</h2>

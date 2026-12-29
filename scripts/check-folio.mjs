@@ -16,6 +16,21 @@ for(const file of ["index.html","about/index.html","writing/index.html","books/i
   assert.equal(document.querySelectorAll(".folio-top nav a").length,3,file);
   assert.equal(document.querySelectorAll(".folio-end details").length,1,file);
   assert.equal(document.querySelectorAll('script[src^="/reader.js"]').length,file==="ola/index.html"?0:1,file);
+  if(file==="index.html"){
+    const cover=document.querySelector(".home-cover");
+    const portrait=doc.settings.homeHeroImage;
+    for(const [src,description] of [["",""],["data:image/png;base64,AAAA","First"],["data:image/webp;base64,BBBB",""],["",""],["javascript:void(0)",""]]){
+      doc.settings.homeCover=src;
+      doc.settings.homeCoverAlt=description;
+      applyAll(doc,{prerender:true});
+      const visible=src.startsWith("data:");
+      assert.equal(cover.hidden,!visible);
+      assert.equal(cover.getAttribute("src"),visible?src:null);
+      assert.equal(cover.getAttribute("alt"),description);
+      assert.equal(doc.settings.homeHeroImage,portrait);
+    }
+    doc.settings.homeCover="";
+  }
   if(file==="index.html"||file==="writing/index.html"){
     assert.equal(document.querySelectorAll("#letters article").length,file==="index.html"?Math.min(3,doc.collections.posts.length):doc.collections.posts.length);
     assert.equal(document.querySelectorAll("#letters img").length,0);

@@ -126,3 +126,5 @@ body:has(.focus-mode){overflow:hidden}
 }
 
 .toast-notification:not(.show){visibility:hidden}.essay-search+.admin-list{margin-top:0!important}.essay-search{border-bottom:0}
+
+#adminPanels :is([data-cover-preview],[data-cover-remove])[hidden]{display:none!important}

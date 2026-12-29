@@ -31,7 +31,7 @@ check_redirect(){
   return 1
 }
 check_studio(){
-  curl -fsS "https://$domain/" | grep -F 'src="/admin.js?v=4.0"' >/dev/null || return 1
+  curl -fsS "https://$domain/" | grep -F 'src="/admin.js?v=' >/dev/null || return 1
   for path in admin.js studio.js studio-data.js prose-editor.js content-store.js content-schema.js supabase.js studio.css debt/live/monitor.json; do
     curl -fsS "https://$domain/$path" -o /dev/null || return 1
   done

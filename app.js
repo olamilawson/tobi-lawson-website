@@ -14,9 +14,9 @@
 
 import { enhanceFeel } from "/atmosphere.js?v=3.28.0";
 
-import { loadContent, onContentUpdated, esc, escUrl, renderProse, renderLines } from "/content-store.js?v=3.30.0";
+import { loadContent, onContentUpdated, esc, escUrl, renderProse, renderLines } from "/content-store.js?v=4.1";
 import { subscribeToCloud } from "/supabase.js?v=3.28.0";
-import { FIELD_BY_KEY, PROJECT_GROUPS } from "/content-schema.js?v=3.28.0";
+import { FIELD_BY_KEY, PROJECT_GROUPS } from "/content-schema.js?v=4.1";
 
 // ---------------------------------------------------------------------------
 // Singleton fields
@@ -532,6 +532,16 @@ async function hydrate() {
  */
 export function applyAll(doc, { prerender = false } = {}) {
   applyFields(doc.settings);
+  const cover = document.querySelector(".home-cover");
+  if (cover) {
+    const src = doc.settings.homeCover || "";
+    const visible = /^data:image\/(jpeg|png|webp);base64,/i.test(src);
+    cover.hidden = !visible;
+    cover.setAttribute("alt", visible ? doc.settings.homeCoverAlt || "" : "");
+    if (!visible) cover.removeAttribute("src");
+    else if (cover.getAttribute("src") !== src) cover.setAttribute("src", src);
+    if (!prerender) cover.onerror = () => { cover.hidden = true; };
+  }
   applyScribbleHeadline(doc.settings);
   applyFeaturedBook(doc);
   applyLists(doc);
